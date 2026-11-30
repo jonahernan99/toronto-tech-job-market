@@ -196,3 +196,18 @@ def test_every_level_has_a_unique_rank():
     for levels in (EDUCATION_LEVELS, EXPERIENCE_LEVELS):
         ranks = [rank for _, rank in levels.values()]
         assert len(ranks) == len(set(ranks))
+
+
+def test_employer_titles_are_kept_apart_from_standard_titles(tmp_path):
+    rows = [
+        row("1", title="software developer", original_title="  Senior Backend Engineer "),
+        row("2", title="software developer", original_title="NA"),
+    ]
+    con = build_database([write_month(tmp_path / "2026-10.csv", rows)])
+    titles = con.sql(
+        "select job_title, original_title from postings order by posting_id"
+    ).fetchall()
+    assert titles == [
+        ("software developer", "Senior Backend Engineer"),
+        ("software developer", None),
+    ]

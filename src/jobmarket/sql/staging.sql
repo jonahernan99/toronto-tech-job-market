@@ -22,6 +22,10 @@
 -- salary, employment terms and month get the same key. The data has no
 -- employer name, so different employers posting identical ads would also share
 -- a key: report both row counts and distinct keys.
+--
+-- Titles: job_title is a standard title from the NOC index that Job Bank assigns;
+-- original_title is the title the employer wrote. Only postings from external
+-- job boards carry an original title.
 
 create or replace view postings as
 with typed as (
@@ -30,6 +34,7 @@ with typed as (
         strptime(regexp_extract(source_file, '(\d{4}-\d{2})\.csv$', 1), '%Y-%m')::date
             as source_month,
         nullif(trim("Job Title"), '') as job_title,
+        nullif(nullif(trim("Original Job Title"), ''), 'NA') as original_title,
         nullif("NOC21 Code", 'NA') as noc_code,
         nullif("NOC21 Code Name", 'NA') as noc_name,
         "External Indicator" = '1' as is_external,

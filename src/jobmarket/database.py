@@ -17,6 +17,7 @@ from jobmarket.occupations import TECH_OCCUPATIONS
 REQUIRED_COLUMNS = (
     "WIC Job Location Snapshot ID",
     "Job Title",
+    "Original Job Title",
     "NOC21 Code",
     "NOC21 Code Name",
     "External Indicator",

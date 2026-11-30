@@ -31,6 +31,7 @@ def row(
     experience="NA",
     city="Toronto",
     title="software developer",
+    original_title="NA",
     industry="NA",
     employment_type="Full time",
     employment_term="Permanent employment",
@@ -38,6 +39,7 @@ def row(
     values = {
         "WIC Job Location Snapshot ID": posting_id,
         "Job Title": title,
+        "Original Job Title": original_title,
         "NOC21 Code": noc,
         "NOC21 Code Name": "Some occupation",
         "External Indicator": external,
