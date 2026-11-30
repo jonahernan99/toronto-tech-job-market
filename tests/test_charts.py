@@ -87,6 +87,23 @@ TABLES = [
             ("Finance and insurance", 39, 4.6, 84600.0, 17, 0.9),
         ],
     ),
+    Table(
+        "15_toronto_salary_by_title_level",
+        "Levels",
+        "",
+        (
+            "level",
+            "postings",
+            "template_pct",
+            "median_all",
+            "non_template_postings",
+            "median_non_template",
+        ),
+        [
+            ("Intern or co-op", 10, 100.0, 100000.0, 0, None),
+            ("Senior", 902, 41.7, 103700.0, 526, 119900.0),
+        ],
+    ),
     Table("01_overview", "Overview", "", ("rows",), [(1,)]),  # no chart for this table
 ]
 

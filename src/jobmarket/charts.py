@@ -39,11 +39,13 @@ def _style(ax, *, value_axis: str) -> None:
     ax.set_axisbelow(True)
 
 
-def _finish(fig, ax, title: str, subtitle: str, path: Path) -> Path:
+def _finish(fig, ax, title: str, subtitle: str, path: Path, *, tight_bbox: bool = False) -> Path:
+    """Add the title and subtitle and save; ``tight_bbox`` keeps a legend outside the axes."""
     ax.set_title(title, loc="left", color=INK, fontsize=12, fontweight="bold", pad=24)
     ax.text(0, 1.02, subtitle, transform=ax.transAxes, color=INK_SECONDARY, fontsize=9)
     fig.tight_layout()
-    fig.savefig(path, dpi=150, facecolor=SURFACE)
+    extra = {"bbox_inches": "tight", "pad_inches": 0.2} if tight_bbox else {}
+    fig.savefig(path, dpi=150, facecolor=SURFACE, **extra)
     return path
 
 
@@ -206,25 +208,28 @@ def region_label(region: str) -> str:
     return REGION_LABELS.get(region, region.removesuffix(" Region"))
 
 
-def tech_hubs(table: Table, path: Path) -> Path:
+def _dumbbell(rows, labels, *, focus, other, count, focus_name, other_name, title, subtitle, path):
+    """One row per category: a ``focus`` median (blue, labelled) joined to an ``other`` median.
+
+    Rows are drawn top to bottom in the order given; missing medians are skipped.
+    """
     import matplotlib.pyplot as plt
 
-    rows = list(reversed(_rows(table)))  # most postings ends up on top
+    rows, labels = list(reversed(rows)), list(reversed(labels))
     positions = list(range(len(rows)))
     fig, ax = plt.subplots(figsize=(8, 0.55 * len(rows) + 1.8), facecolor=SURFACE)
     _style(ax, value_axis="x")
     for y, r in zip(positions, rows, strict=True):
-        values = [v / 1000 for v in (r["median_direct"], r["median_all"]) if v is not None]
+        values = [v / 1000 for v in (r[focus], r[other]) if v is not None]
         if len(values) == 2:
             ax.plot(values, [y, y], color=AXIS, linewidth=2, zorder=1)
-        if r["median_all"] is not None:
-            ax.plot(r["median_all"] / 1000, y, "o", color=COMPARISON, markersize=8, zorder=2)
-        if r["median_direct"] is not None:
-            ax.plot(r["median_direct"] / 1000, y, "o", color=TORONTO, markersize=8, zorder=3)
-            left = min(values)
+        if r[other] is not None:
+            ax.plot(r[other] / 1000, y, "o", color=COMPARISON, markersize=8, zorder=2)
+        if r[focus] is not None:
+            ax.plot(r[focus] / 1000, y, "o", color=TORONTO, markersize=8, zorder=3)
             ax.annotate(
-                f"${r['median_direct'] / 1000:.0f}k direct ({r['direct_salaries']:,})",
-                (left, y),
+                f"${r[focus] / 1000:.0f}k ({r[count]:,})",
+                (min(values), y),
                 xytext=(-8, 0),
                 textcoords="offset points",
                 ha="right",
@@ -232,20 +237,53 @@ def tech_hubs(table: Table, path: Path) -> Path:
                 color=INK_SECONDARY,
                 fontsize=8,
             )
-    labels = [f"{region_label(r['region'])}  ({r['postings']:,})" for r in rows]
     ax.set_yticks(positions, labels, color=INK)
-    medians = [v for r in rows for v in (r["median_direct"], r["median_all"]) if v is not None]
+    medians = [v for r in rows for v in (r[focus], r[other]) if v is not None]
     ax.set_xlim(min(medians) / 1000 - 22, max(medians) / 1000 + 4)
     ax.set_xlabel("Median annual salary (CAD, thousands)", color=MUTED, fontsize=9)
-    ax.plot([], [], "o", color=TORONTO, label="Direct employer postings")
-    ax.plot([], [], "o", color=COMPARISON, label="All postings")
-    ax.legend(loc="lower right", frameon=False, fontsize=9, labelcolor=INK_SECONDARY)
-    return _finish(
-        fig,
-        ax,
-        "Toronto leads in postings, not in direct pay",
-        "The eight regions with the most distinct tech postings (count in brackets)",
-        path,
+    ax.plot([], [], "o", color=TORONTO, label=focus_name)
+    ax.plot([], [], "o", color=COMPARISON, label=other_name)
+    # Below the axis, so it never covers the bottom row.
+    ax.legend(
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.12),
+        ncol=2,
+        frameon=False,
+        fontsize=9,
+        labelcolor=INK_SECONDARY,
+    )
+    return _finish(fig, ax, title, subtitle, path, tight_bbox=True)
+
+
+def tech_hubs(table: Table, path: Path) -> Path:
+    rows = _rows(table)
+    return _dumbbell(
+        rows,
+        [f"{region_label(r['region'])}  ({r['postings']:,})" for r in rows],
+        focus="median_direct",
+        other="median_all",
+        count="direct_salaries",
+        focus_name="Direct employer postings (salaries counted)",
+        other_name="All postings",
+        title="Toronto leads in postings, not in direct pay",
+        subtitle="The eight regions with the most distinct tech postings (count in brackets)",
+        path=path,
+    )
+
+
+def title_levels(table: Table, path: Path) -> Path:
+    rows = _rows(table)
+    return _dumbbell(
+        rows,
+        [f"{r['level']}  ({r['postings']:,})" for r in rows],
+        focus="median_non_template",
+        other="median_all",
+        count="non_template_postings",
+        focus_name="Without template ranges (postings counted)",
+        other_name="All postings",
+        title="Template ranges hide the pay gap between levels",
+        subtitle="Toronto tech postings from external job boards, by level word in the title",
+        path=path,
     )
 
 
@@ -298,6 +336,7 @@ CHARTS = {
     "09_toronto_salary_by_experience": (salary_by_experience, "salary_by_experience.png"),
     "12_tech_hubs": (tech_hubs, "tech_hubs.png"),
     "13_direct_industries": (direct_industries, "direct_industries.png"),
+    "15_toronto_salary_by_title_level": (title_levels, "title_levels.png"),
 }
 
 
