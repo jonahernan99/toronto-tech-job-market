@@ -1,6 +1,6 @@
 # Toronto Tech Job Market: SQL Analysis Report
 
-Generated on 2026-11-25 by `jobmarket report` from the queries in [`src/jobmarket/sql/analysis`](../src/jobmarket/sql/analysis). Salaries are in CAD.
+Generated on 2026-11-29 by `jobmarket report` from the queries in [`src/jobmarket/sql/analysis`](../src/jobmarket/sql/analysis). Salaries are in CAD.
 
 ## Overview
 
@@ -211,6 +211,22 @@ _Schedule (full or part time) is reported by both sources and covers all posting
 | Permanence (direct postings) | Term or contract | 45 | 5.4% | 221 | 11.6% |
 | Permanence (direct postings) | Seasonal employment | 4 | 0.5% | 3 | 0.2% |
 | Permanence (direct postings) | Casual employment | 2 | 0.2% | 7 | 0.4% |
+
+## Salary by seniority word in employer titles, Toronto Region tech postings (CAD)
+
+_Only external job board postings keep the title the employer wrote, so this table covers them alone. Each title gets the most specific level word it contains, checked in this order: intern or co-op, junior, intermediate, manager or director, lead or principal, senior. Ambiguous words (associate, staff, architect) are not used. Template ranges are the repeated wide ranges of the repeated ranges table (at least 20 Toronto tech postings, minimum below maximum); they apply one range to a whole occupation whatever the level, so medians are shown with and without them. Plausible salaries, one row per posting, medians rounded to the nearest $100._
+
+![Salary by seniority word in employer titles, Toronto Region tech postings (CAD)](figures/title_levels.png)
+
+| Level | Postings | Template % | Median all | Non template postings | Median non template |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Intern or co-op | 62 | 61.3% | 93,300 | 24 | 76,000 |
+| Junior | 18 | 0.0% | 72,500 | 18 | 72,500 |
+| Intermediate | 33 | 15.2% | 95,000 | 28 | 94,300 |
+| Senior | 902 | 41.7% | 103,700 | 526 | 119,900 |
+| Lead or principal | 199 | 70.4% | 103,700 | 59 | 120,000 |
+| Manager or director | 182 | 58.2% | 102,200 | 76 | 112,500 |
+| No level word | 2,470 | 26.9% | 101,400 | 1,805 | 95,000 |
 
 ---
 
