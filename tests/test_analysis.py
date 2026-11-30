@@ -32,7 +32,7 @@ def as_dicts(table):
 
 def test_every_query_has_a_title_and_notes():
     queries = load_queries()
-    assert [q.name[:2] for q in queries] == [f"{i:02d}" for i in range(1, 15)]
+    assert [q.name[:2] for q in queries] == [f"{i:02d}" for i in range(1, 16)]
     for query in queries:
         assert query.title and query.title != query.name
         assert query.notes
@@ -83,7 +83,7 @@ def test_salary_quality_counts_implausible_rows(con):
 
 def test_all_queries_run_on_the_fixture(month_files):
     tables = run_analysis(build_database(month_files))
-    assert len(tables) == 14
+    assert len(tables) == 15
     assert all(table.columns for table in tables)
 
 
@@ -250,3 +250,54 @@ def test_employment_terms_split_schedule_and_permanence(tmp_path):
     assert (permanent["toronto_postings"], permanent["toronto_pct"]) == (1, 50.0)
     assert (permanent["rest_postings"], permanent["rest_pct"]) == (1, 100.0)
     assert ("Permanence (direct postings)", "Not stated") not in terms
+
+
+def test_title_levels_split_template_ranges_from_individual_salaries(tmp_path):
+    def ad(posting_id, original, low, high=None, external="1"):
+        return row(
+            posting_id,
+            per="Year",
+            low=str(low),
+            high=str(high or low),
+            external=external,
+            title=f"title {posting_id}",
+            original_title=original,
+        )
+
+    # One wide range used by 20 postings is a template, whatever the title says.
+    rows = [ad(f"t{i}", "Senior Developer", 60000, 140000) for i in range(10)]
+    rows += [ad(f"i{i}", "Software Intern", 60000, 140000) for i in range(10)]
+    rows += [
+        ad("s1", "Sr. Software Engineer", 120000),
+        ad("s2", "Senior Engineer", 130000),
+        ad("j1", "Junior Developer", 70000),
+        ad("m1", "Senior Engineering Manager", 110000),  # manager beats senior
+        ad("l1", "Tech Lead", 125000),
+        ad("n1", "Software Developer", 90000),
+        ad("n2", "Student Lifecycle Analyst", 80000),  # "student" alone is not a level
+        ad("d1", "NA", 50000, external="0"),  # direct postings have no original title
+    ]
+    tables = by_name(run_analysis(build_database([write_month(tmp_path / "2026-10.csv", rows)])))
+    levels = {r["level"]: r for r in as_dicts(tables["15_toronto_salary_by_title_level"])}
+
+    assert list(levels) == [
+        "Intern or co-op",
+        "Junior",
+        "Senior",
+        "Lead or principal",
+        "Manager or director",
+        "No level word",
+    ]
+    assert levels["Intern or co-op"] == {
+        "level": "Intern or co-op",
+        "postings": 10,
+        "template_pct": 100.0,
+        "median_all": 100000,
+        "non_template_postings": 0,
+        "median_non_template": None,
+    }
+    senior = levels["Senior"]
+    assert (senior["postings"], senior["template_pct"], senior["median_all"]) == (12, 83.3, 100000)
+    assert (senior["non_template_postings"], senior["median_non_template"]) == (2, 125000)
+    assert levels["Manager or director"]["median_non_template"] == 110000
+    assert levels["No level word"]["median_non_template"] == 85000
