@@ -129,6 +129,18 @@ tables are in [`reports/summary.md`](reports/summary.md).
     job boards and 357 are for information systems specialists. Among direct
     postings, 94% of Toronto roles are permanent; elsewhere term or contract
     roles are twice as common (11.6% vs. 5.4%).
+11. **Template ranges hide the pay gap between levels.** External job board
+    postings keep the title the employer wrote, so their level words can be
+    read. Across all of them, the median barely moves with the level: $93,300
+    for intern or co-op titles, $103,700 for senior and lead titles. Most of
+    those intern and lead postings use template ranges (61% and 70%). Without
+    the template ranges, senior and lead titles pay about $120,000, titles
+    with no level word $95,000, and the few junior ones $72,500 (18 postings).
+    The level words come from simple rules over titles (see
+    [`15_toronto_salary_by_title_level.sql`](src/jobmarket/sql/analysis/15_toronto_salary_by_title_level.sql)),
+    and some groups are small.
+
+    ![Median salary by level word in Toronto tech titles, all postings vs. without template ranges](reports/figures/title_levels.png)
 
 These figures describe Job Bank, not the whole market (see
 [Limitations](#limitations)). Salary ranges for some occupations are narrow,
@@ -258,6 +270,7 @@ Real government data is messy. The pipeline deals with:
 - [x] Interactive dashboard on GitHub Pages, fed by a documented CSV extract
 - [x] Comparison with Canada's other tech hubs
 - [x] Industries of direct postings, schedule and permanence
+- [x] Salary by level word in employer titles, with and without template ranges
 
 ## Development
 
