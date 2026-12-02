@@ -198,11 +198,11 @@ jobmarket refresh                 # download, build, report and export
 
 `build --last 12` loads only the most recent files, so older months left in
 `data/raw` do not stretch the analysis past a year. The figures quoted in this
-README are written by hand from the report, so
+README and in the notebook's text are written by hand from the report, so
 [`scripts/check_readme_numbers.py`](scripts/check_readme_numbers.py) checks
 each of them against `reports/summary.md` (exact, or rounded as written), and
-a test runs it in CI: a refresh that changes a number fails until the README
-is updated.
+tests run it in CI: a refresh that changes a number fails until the README and
+the notebook are updated.
 
 To preview the dashboard locally, serve the folder (browsers block `fetch` on
 `file://` pages) and open http://localhost:8000:

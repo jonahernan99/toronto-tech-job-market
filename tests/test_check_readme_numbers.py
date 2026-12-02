@@ -51,3 +51,46 @@ def test_the_committed_readme_matches_the_committed_report():
     readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
     report_text = (ROOT / "reports" / "summary.md").read_text(encoding="utf-8")
     assert check.unsupported(readme_text, report_text) == []
+
+
+def test_notebook_markdown_is_checked_and_code_cells_are_ignored():
+    import json
+
+    notebook = json.dumps(
+        {
+            "cells": [
+                {"cell_type": "markdown", "source": ["Software pays $117,500 ", "and 60% stay."]},
+                {"cell_type": "code", "source": ["x = 123,456"]},
+            ]
+        }
+    )
+    text = check.notebook_text(notebook)
+    assert check.quoted_numbers(text) == ["$117,500", "60%"]
+    assert check.unsupported_in(text, REPORT) == ["60%"]
+
+
+def test_the_committed_notebook_matches_the_committed_report():
+    notebook = (ROOT / "notebooks" / "findings.ipynb").read_text(encoding="utf-8")
+    report_text = (ROOT / "reports" / "summary.md").read_text(encoding="utf-8")
+    assert check.unsupported_in(check.notebook_text(notebook), report_text) == []
+
+
+def test_main_reports_each_document(capsys, tmp_path):
+    import json
+
+    readme_path, report_path, notebook_path = (
+        tmp_path / "README.md",
+        tmp_path / "summary.md",
+        tmp_path / "findings.ipynb",
+    )
+    readme_path.write_text(readme("Software pays $117,500."), encoding="utf-8")
+    report_path.write_text(REPORT, encoding="utf-8")
+    notebook_path.write_text(
+        json.dumps({"cells": [{"cell_type": "markdown", "source": ["It pays $1,234."]}]}),
+        encoding="utf-8",
+    )
+    code = check.main([str(readme_path), str(report_path), str(notebook_path)])
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "All 1 README figures match the report" in out
+    assert "1 of 1 notebook figures are not in the report: $1,234" in out

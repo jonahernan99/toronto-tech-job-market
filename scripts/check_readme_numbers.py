@@ -1,8 +1,9 @@
-"""Check that the figures quoted in the README's findings come from the generated report.
+"""Check that the figures quoted in the README and the notebook come from the report.
 
-The findings in README.md are written by hand from reports/summary.md, so a
-refresh with new data can leave them stale. Each dollar amount, percentage and
-large count in the "First findings" section must match the report:
+The findings in README.md and the text of notebooks/findings.ipynb are written
+by hand from reports/summary.md, so a refresh with new data can leave them
+stale. Each dollar amount, percentage and large count in the README's "First
+findings" section and in the notebook's markdown cells must match the report:
 
 - exactly (``$117,500`` and ``117,500`` in a table);
 - or, for a whole percentage, as the report percentage rounded half up
@@ -11,11 +12,12 @@ large count in the "First findings" section must match the report:
   (``about $71,000`` for ``71,100``).
 
 Figures that come from elsewhere are listed in ``NOT_IN_REPORT`` with the
-reason. Usage: ``python scripts/check_readme_numbers.py [README] [REPORT]``.
+reason. Usage: ``python scripts/check_readme_numbers.py [README] [REPORT] [NOTEBOOK]``.
 """
 
 from __future__ import annotations
 
+import json
 import math
 import re
 import sys
@@ -27,16 +29,29 @@ NOT_IN_REPORT = {
     "$91.35": "an example template range seen in the raw data (software engineers)",
     "$3,300": "difference between two report medians (Toronto 80,000, Vancouver 76,700)",
     "$7,000": "difference between two report medians (Toronto 80,000, Montreal 73,000)",
+    "$145,000": "annual equivalent of the $69.74 hourly template example (notebook)",
 }
 
 NUMBER = re.compile(r"\$\d{1,3}(?:,\d{3})+|\$\d+(?:\.\d+)?|\b\d+(?:\.\d+)?%|\b\d{1,3}(?:,\d{3})+\b")
+
+
+def _without_images(text: str) -> str:
+    return re.sub(r"!\[[^\]]*\]\([^)]*\)", "", text)
 
 
 def findings_section(readme: str) -> str:
     """The "First findings" section, without image alt texts."""
     start = readme.index("## First findings")
     end = readme.index("\n## ", start + 1)
-    return re.sub(r"!\[[^\]]*\]\([^)]*\)", "", readme[start:end])
+    return _without_images(readme[start:end])
+
+
+def notebook_text(notebook: str) -> str:
+    """The markdown cells of a notebook (its JSON source), without image alt texts."""
+    cells = json.loads(notebook)["cells"]
+    return _without_images(
+        "\n\n".join("".join(cell["source"]) for cell in cells if cell["cell_type"] == "markdown")
+    )
 
 
 def quoted_numbers(text: str) -> list[str]:
@@ -63,25 +78,39 @@ def is_supported(figure: str, report: str) -> bool:
     return False
 
 
-def unsupported(readme: str, report: str) -> list[str]:
+def unsupported_in(text: str, report: str) -> list[str]:
+    """Figures in ``text`` that the report does not support."""
     return [
         figure
-        for figure in quoted_numbers(findings_section(readme))
+        for figure in quoted_numbers(text)
         if figure not in NOT_IN_REPORT and not is_supported(figure, report)
     ]
 
 
+def unsupported(readme: str, report: str) -> list[str]:
+    return unsupported_in(findings_section(readme), report)
+
+
 def main(argv: list[str]) -> int:
-    readme = Path(argv[0] if argv else "README.md").read_text(encoding="utf-8")
-    report = Path(argv[1] if len(argv) > 1 else "reports/summary.md").read_text(encoding="utf-8")
-    missing = unsupported(readme, report)
-    checked = len(quoted_numbers(findings_section(readme)))
-    if missing:
-        listed = ", ".join(missing)
-        print(f"{len(missing)} of {checked} README figures are not in the report: {listed}")
-        return 1
-    print(f"All {checked} README figures match the report")
-    return 0
+    paths = [Path(p) for p in argv] + [
+        Path(p)
+        for p in ("README.md", "reports/summary.md", "notebooks/findings.ipynb")[len(argv) :]
+    ]
+    readme, report, notebook = (path.read_text(encoding="utf-8") for path in paths)
+    failed = False
+    for name, text in (
+        ("README", findings_section(readme)),
+        ("notebook", notebook_text(notebook)),
+    ):
+        missing = unsupported_in(text, report)
+        checked = len(quoted_numbers(text))
+        if missing:
+            failed = True
+            listed = ", ".join(missing)
+            print(f"{len(missing)} of {checked} {name} figures are not in the report: {listed}")
+        else:
+            print(f"All {checked} {name} figures match the report")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
