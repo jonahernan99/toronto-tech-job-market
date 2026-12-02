@@ -16,7 +16,7 @@ month to month.
 > Vancouver, Montréal or Ottawa, by occupation family, source and period.
 >
 > **Not technical?** Start with
-> [`notebooks/findings.ipynb`](notebooks/findings.ipynb): five questions a job
+> [`notebooks/findings.ipynb`](notebooks/findings.ipynb): seven questions a job
 > seeker would ask, answered in plain words with charts.
 
 ## Interactive dashboard
@@ -188,6 +188,18 @@ jobmarket build                   # creates data/jobmarket.duckdb
 jobmarket report                  # SQL analysis + charts in reports/ (needs the charts extra)
 jobmarket export                  # dashboard/data/tech_postings.csv for the dashboard
 ```
+
+When Job Bank publishes a new month, one command repeats all four steps on the
+latest 12 months:
+
+```bash
+jobmarket refresh                 # download, build, report and export
+```
+
+`build --last 12` loads only the most recent files, so older months left in
+`data/raw` do not stretch the analysis past a year. The figures quoted in this
+README are written by hand from the report, so they need a check after each
+refresh.
 
 To preview the dashboard locally, serve the folder (browsers block `fetch` on
 `file://` pages) and open http://localhost:8000:
