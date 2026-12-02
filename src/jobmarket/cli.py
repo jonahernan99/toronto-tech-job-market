@@ -1,4 +1,4 @@
-"""Command-line interface: ``jobmarket download``, ``build``, ``report`` and ``export``."""
+"""Command-line interface: jobmarket download, build, report, export and refresh."""
 
 from __future__ import annotations
 
@@ -43,6 +43,12 @@ def build_parser() -> argparse.ArgumentParser:
     build = commands.add_parser("build", help="Load downloaded files into DuckDB")
     build.add_argument("--raw", type=Path, default=Path("data/raw"), help="Folder of YYYY-MM.csv")
     build.add_argument("--db", type=Path, default=Path("data/jobmarket.duckdb"), help="Database")
+    build.add_argument(
+        "--last",
+        type=_positive_int,
+        metavar="N",
+        help="Load only the most recent N monthly files (default: all in the folder)",
+    )
 
     report = commands.add_parser("report", help="Run the SQL analysis and write a Markdown report")
     report.add_argument("--db", type=Path, default=Path("data/jobmarket.duckdb"), help="Database")
@@ -54,6 +60,26 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument(
         "--out", type=Path, default=Path("dashboard/data/tech_postings.csv"), help="CSV file"
     )
+
+    refresh = commands.add_parser(
+        "refresh",
+        help="Download the latest months, rebuild, and regenerate the report and the extract",
+    )
+    refresh.add_argument(
+        "--last", type=_positive_int, default=12, metavar="N", help="Most recent N months"
+    )
+    refresh.add_argument("--raw", type=Path, default=Path("data/raw"), help="Folder of YYYY-MM.csv")
+    refresh.add_argument("--db", type=Path, default=Path("data/jobmarket.duckdb"), help="Database")
+    refresh.add_argument(
+        "--report", type=Path, default=Path("reports/summary.md"), help="Report file"
+    )
+    refresh.add_argument(
+        "--extract",
+        type=Path,
+        default=Path("dashboard/data/tech_postings.csv"),
+        help="Dashboard CSV file",
+    )
+    refresh.add_argument("--no-charts", action="store_true", help="Skip the PNG charts")
     return parser
 
 
@@ -70,6 +96,9 @@ def _run_build(args: argparse.Namespace) -> int:
     if not files:
         print(f"error: no YYYY-MM.csv files in {args.raw}", file=sys.stderr)
         return EXIT_ERROR
+    if args.last is not None:
+        files = files[-args.last :]
+    print(f"Months: {files[0].stem} to {files[-1].stem}")
     args.db.parent.mkdir(parents=True, exist_ok=True)
     con = build_database(files, args.db)
     rows, months, tech, toronto_tech = con.sql(
@@ -124,6 +153,26 @@ def _run_export(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _run_refresh(args: argparse.Namespace) -> int:
+    """Download, build from the same N most recent months, report and export, stopping on error.
+
+    Older monthly files left in the raw folder are not loaded, so the analysis
+    always covers exactly N months.
+    """
+    steps = [
+        (_run_download, argparse.Namespace(last=args.last, dest=args.raw, overwrite=False)),
+        (_run_build, argparse.Namespace(raw=args.raw, db=args.db, last=args.last)),
+        (_run_report, argparse.Namespace(db=args.db, out=args.report, no_charts=args.no_charts)),
+        (_run_export, argparse.Namespace(db=args.db, out=args.extract)),
+    ]
+    for step, step_args in steps:
+        code = step(step_args)
+        if code != EXIT_OK:
+            return code
+    print("Refreshed. Check the figures quoted in the README against the new report.")
+    return EXIT_OK
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     handlers = {
@@ -131,6 +180,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "build": _run_build,
         "report": _run_report,
         "export": _run_export,
+        "refresh": _run_refresh,
     }
     try:
         return handlers[args.command](args)
