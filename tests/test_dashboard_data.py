@@ -10,7 +10,20 @@ from jobmarket.export import COLUMNS
 from jobmarket.levels import EDUCATION_LEVELS, EXPERIENCE_LEVELS
 from jobmarket.occupations import TECH_OCCUPATIONS
 
-EXTRACT = Path(__file__).resolve().parents[1] / "dashboard" / "data" / "tech_postings.csv"
+ROOT = Path(__file__).resolve().parents[1]
+EXTRACT = ROOT / "dashboard" / "data" / "tech_postings.csv"
+REPORT = ROOT / "reports" / "summary.md"
+
+
+def report_overview():
+    """The committed report's overview row, by column name."""
+    lines = REPORT.read_text(encoding="utf-8").splitlines()
+    start = lines.index("## Overview")
+    header = next(line for line in lines[start:] if line.startswith("| Months"))
+    values = lines[lines.index(header) + 2]
+    cells = [cell.strip() for cell in header.strip("|").split("|")]
+    numbers = [int(cell.strip().replace(",", "")) for cell in values.strip("|").split("|")]
+    return dict(zip(cells, numbers, strict=True))
 
 
 @pytest.fixture(scope="module")
@@ -68,7 +81,7 @@ def test_rows_are_unique_per_posting_and_economic_region(rows):
 def test_rows_of_one_posting_agree_on_what_defines_it(rows):
     # The posting key covers title, occupation, date, salary range and terms. Source,
     # requirements and weekly hours (hence the annual salary) can differ between
-    # regions, which happens for a handful of the 432 postings listed in several.
+    # regions, which happens for a handful of the postings listed in several.
     defining = ("month", "family", "noc_code", "occupation")
     other = ("source", "experience", "education", "annual_salary")
     first, differing = {}, set()
@@ -83,5 +96,6 @@ def test_rows_of_one_posting_agree_on_what_defines_it(rows):
 def test_distinct_postings_match_the_report_counts(rows):
     toronto = {row["posting"] for row in rows if row["region"] == "Toronto Region"}
     elsewhere = {row["posting"] for row in rows if row["region"] == "Rest of Canada"}
-    assert len(toronto) == 5074
-    assert len(toronto | elsewhere) == 11025
+    overview = report_overview()
+    assert len(toronto) == overview["Toronto tech postings"]
+    assert len(toronto | elsewhere) == overview["Tech postings"]
