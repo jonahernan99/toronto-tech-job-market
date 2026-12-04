@@ -1,6 +1,6 @@
 # Toronto Tech Job Market: SQL Analysis Report
 
-Generated on 2026-11-29 by `jobmarket report` from the queries in [`src/jobmarket/sql/analysis`](../src/jobmarket/sql/analysis). Salaries are in CAD.
+Generated on 2026-12-04 by `jobmarket report` from the queries in [`src/jobmarket/sql/analysis`](../src/jobmarket/sql/analysis). Salaries are in CAD.
 
 ## Overview
 
@@ -8,7 +8,7 @@ _Rows are postings at one work location; distinct postings merge the same ad rep
 
 | Months | Rows | Postings | Tech rows | Tech postings | Toronto tech rows | Toronto tech postings |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 12 | 601,330 | 499,902 | 13,893 | 11,025 | 6,301 | 5,074 |
+| 12 | 618,074 | 525,309 | 23,747 | 12,195 | 6,343 | 5,894 |
 
 ## Share of Canada's tech postings located in the Toronto Region
 
@@ -16,12 +16,12 @@ _Distinct postings per occupation family. An ad listed in Toronto and in another
 
 | Family | Canada postings | Toronto postings | Toronto share % |
 | --- | ---: | ---: | ---: |
-| IT & systems | 3,450 | 1,657 | 48.0% |
-| Software | 3,142 | 1,596 | 50.8% |
-| Networks & support | 1,815 | 534 | 29.4% |
-| Data | 1,201 | 655 | 54.5% |
-| Web | 866 | 368 | 42.5% |
-| Security | 551 | 264 | 47.9% |
+| IT & systems | 4,042 | 2,080 | 51.5% |
+| Software | 3,563 | 1,929 | 54.1% |
+| Networks & support | 1,830 | 533 | 29.1% |
+| Data | 1,304 | 701 | 53.8% |
+| Web | 874 | 379 | 43.4% |
+| Security | 582 | 272 | 46.7% |
 
 ## Median annual salary by family, Toronto Region vs. rest of Canada (CAD)
 
@@ -31,12 +31,12 @@ _Plausible salaries only, one row per posting and region so an ad repeated in ma
 
 | Family | Toronto postings | Toronto median | Rest postings | Rest of canada median |
 | --- | ---: | ---: | ---: | ---: |
-| IT & systems | 1,638 | 93,300 | 1,832 | 81,000 |
-| Software | 1,585 | 117,500 | 1,587 | 92,500 |
-| Data | 652 | 103,700 | 559 | 89,500 |
-| Networks & support | 532 | 74,900 | 1,295 | 69,200 |
-| Web | 366 | 83,100 | 508 | 72,800 |
-| Security | 264 | 104,300 | 308 | 100,700 |
+| IT & systems | 2,058 | 94,800 | 1,991 | 81,100 |
+| Software | 1,918 | 120,000 | 1,644 | 93,600 |
+| Data | 698 | 103,700 | 595 | 89,400 |
+| Networks & support | 531 | 75,900 | 1,308 | 69,200 |
+| Web | 378 | 83,200 | 503 | 72,800 |
+| Security | 272 | 106,200 | 313 | 97,000 |
 
 ## Top tech occupations in the Toronto Region
 
@@ -44,16 +44,16 @@ _Distinct postings, with the salary range of those that state a plausible salary
 
 | Occupation | Postings | With salary | P25 | Median | P75 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Information systems specialists | 1,381 | 1,362 | 60,000 | 92,600 | 115,300 |
-| Software developers and programmers | 909 | 899 | 90,000 | 111,200 | 124,800 |
-| Software engineers and designers | 621 | 620 | 104,900 | 122,800 | 131,400 |
-| Data scientists | 421 | 418 | 98,400 | 103,700 | 108,200 |
-| Web developers and programmers | 315 | 313 | 71,900 | 83,200 | 120,000 |
-| Business systems specialists | 276 | 276 | 92,600 | 93,300 | 96,900 |
-| Cybersecurity specialists | 264 | 264 | 101,900 | 104,300 | 106,200 |
-| User support technicians | 206 | 205 | 57,500 | 66,400 | 72,100 |
-| Computer network and web technicians | 203 | 202 | 65,500 | 75,000 | 120,000 |
-| Database analysts and data administrators | 163 | 163 | 85,700 | 89,500 | 90,400 |
+| Information systems specialists | 1,750 | 1,728 | 60,000 | 93,600 | 124,800 |
+| Software developers and programmers | 1,171 | 1,161 | 88,400 | 111,200 | 120,000 |
+| Software engineers and designers | 696 | 695 | 113,900 | 122,800 | 131,400 |
+| Data scientists | 477 | 474 | 98,400 | 103,700 | 108,200 |
+| Business systems specialists | 330 | 330 | 93,300 | 95,900 | 96,900 |
+| Web developers and programmers | 326 | 325 | 74,500 | 83,200 | 120,000 |
+| Cybersecurity specialists | 272 | 272 | 101,900 | 106,200 | 106,200 |
+| Computer network and web technicians | 213 | 212 | 65,900 | 77,000 | 120,000 |
+| User support technicians | 199 | 198 | 57,300 | 66,400 | 72,000 |
+| Database analysts and data administrators | 162 | 162 | 87,200 | 89,500 | 90,400 |
 
 ## Monthly tech postings, Toronto Region vs. Canada
 
@@ -63,18 +63,18 @@ _Distinct postings per monthly file._
 
 | Month | Toronto postings | Canada postings | Toronto share % |
 | --- | ---: | ---: | ---: |
-| 2025-11 | 412 | 918 | 44.9% |
-| 2025-12 | 423 | 779 | 54.3% |
-| 2026-01 | 510 | 1,053 | 48.4% |
-| 2026-02 | 485 | 975 | 49.7% |
-| 2026-03 | 553 | 1,117 | 49.5% |
-| 2026-04 | 565 | 1,061 | 53.3% |
-| 2026-05 | 393 | 841 | 46.7% |
-| 2026-06 | 366 | 908 | 40.3% |
-| 2026-07 | 315 | 825 | 38.2% |
-| 2026-08 | 361 | 838 | 43.1% |
-| 2026-09 | 365 | 874 | 41.8% |
-| 2026-10 | 326 | 836 | 39.0% |
+| 2025-12 | 548 | 935 | 58.6% |
+| 2026-01 | 588 | 1,171 | 50.2% |
+| 2026-02 | 632 | 1,150 | 55.0% |
+| 2026-03 | 703 | 1,306 | 53.8% |
+| 2026-04 | 675 | 1,201 | 56.2% |
+| 2026-05 | 464 | 921 | 50.4% |
+| 2026-06 | 419 | 977 | 42.9% |
+| 2026-07 | 342 | 886 | 38.6% |
+| 2026-08 | 418 | 915 | 45.7% |
+| 2026-09 | 438 | 999 | 43.8% |
+| 2026-10 | 386 | 922 | 41.9% |
+| 2026-11 | 281 | 812 | 34.6% |
 
 ## Education asked for in Toronto Region tech postings
 
@@ -85,13 +85,13 @@ _Only direct employer postings report education, so external postings are left o
 | Education | Postings | Pct |
 | --- | ---: | ---: |
 | No formal education | 6 | 0.7% |
-| High school | 46 | 5.5% |
+| High school | 44 | 5.4% |
 | Trades certificate | 6 | 0.7% |
-| College, under 1 year | 12 | 1.4% |
-| College, 1 to 2 years | 118 | 14.1% |
-| College/CEGEP, length not stated | 204 | 24.3% |
-| Bachelor's degree | 425 | 50.7% |
-| Master's degree | 17 | 2.0% |
+| College, under 1 year | 11 | 1.4% |
+| College, 1 to 2 years | 112 | 13.8% |
+| College/CEGEP, length not stated | 194 | 24.0% |
+| Bachelor's degree | 415 | 51.3% |
+| Master's degree | 16 | 2.0% |
 | Doctorate | 5 | 0.6% |
 
 ## Experience asked for in Toronto Region tech postings
@@ -100,13 +100,13 @@ _Only direct employer postings report experience, so external postings are left 
 
 | Experience | Postings | Pct |
 | --- | ---: | ---: |
-| None | 62 | 7.4% |
-| Under 7 months | 32 | 3.8% |
-| 7 to 12 months | 61 | 7.3% |
-| 1 to 2 years | 211 | 25.1% |
-| 2 to 3 years | 191 | 22.8% |
-| 3 to 5 years | 138 | 16.4% |
-| 5 years or more | 144 | 17.2% |
+| None | 55 | 6.8% |
+| Under 7 months | 34 | 4.2% |
+| 7 to 12 months | 61 | 7.5% |
+| 1 to 2 years | 194 | 24.0% |
+| 2 to 3 years | 191 | 23.6% |
+| 3 to 5 years | 133 | 16.4% |
+| 5 years or more | 141 | 17.4% |
 
 ## Salary data quality by pay unit (all postings)
 
@@ -114,13 +114,13 @@ _Rows whose implied hourly rate falls outside $12 to $250 are flagged as implaus
 
 | Pay unit | Rows | Implausible | Implausible % |
 | --- | ---: | ---: | ---: |
-| Hour | 500,046 | 1,838 | 0.4% |
-| Year | 85,817 | 1,146 | 1.3% |
-| Month | 4,416 | 345 | 7.8% |
-| missing | 4,083 | 0 | 0.0% |
-| Bi-weekly | 2,508 | 175 | 7.0% |
-| Week | 2,253 | 136 | 6.0% |
-| Day | 2,207 | 210 | 9.5% |
+| Hour | 517,477 | 1,888 | 0.4% |
+| Year | 88,242 | 1,223 | 1.4% |
+| Month | 4,383 | 348 | 7.9% |
+| Bi-weekly | 2,447 | 168 | 6.9% |
+| Day | 2,286 | 222 | 9.7% |
+| Week | 2,226 | 147 | 6.6% |
+| missing | 1,013 | 0 | 0.0% |
 
 ## Salary by experience asked for, Toronto Region tech postings (CAD)
 
@@ -130,13 +130,13 @@ _Only direct employer postings report experience, so this table covers them alon
 
 | Experience | Postings | P25 | Median | P75 |
 | --- | ---: | ---: | ---: | ---: |
-| None | 62 | 61,300 | 66,800 | 80,000 |
-| Under 7 months | 32 | 56,400 | 61,000 | 71,600 |
-| 7 to 12 months | 61 | 62,400 | 68,300 | 75,000 |
-| 1 to 2 years | 211 | 65,100 | 71,100 | 83,000 |
-| 2 to 3 years | 191 | 69,600 | 77,000 | 91,000 |
-| 3 to 5 years | 137 | 83,700 | 93,600 | 104,900 |
-| 5 years or more | 143 | 95,000 | 109,200 | 132,300 |
+| None | 55 | 60,200 | 67,300 | 81,100 |
+| Under 7 months | 34 | 56,900 | 61,000 | 73,900 |
+| 7 to 12 months | 61 | 62,700 | 70,200 | 77,200 |
+| 1 to 2 years | 194 | 65,000 | 71,500 | 83,700 |
+| 2 to 3 years | 191 | 69,200 | 77,000 | 91,800 |
+| 3 to 5 years | 132 | 80,700 | 93,200 | 104,900 |
+| 5 years or more | 140 | 95,000 | 108,500 | 130,000 |
 
 ## Repeated wide salary ranges in Toronto Region tech postings
 
@@ -144,9 +144,9 @@ _A repeated wide range is a minimum and maximum that differ (for example $30.00 
 
 | Source | Postings with salary | In repeated ranges | Repeated % |
 | --- | ---: | ---: | ---: |
-| Direct employer postings | 836 | 0 | 0.0% |
-| External job boards | 4,201 | 1,380 | 32.8% |
-| All | 5,037 | 1,380 | 27.4% |
+| Direct employer postings | 806 | 0 | 0.0% |
+| External job boards | 5,049 | 1,642 | 32.5% |
+| All | 5,855 | 1,642 | 28.0% |
 
 ## Median annual salary by family, direct employer postings only (CAD)
 
@@ -154,12 +154,12 @@ _The same comparison as the salary table above, restricted to postings that empl
 
 | Family | Toronto postings | Toronto median | Rest postings | Rest of canada median |
 | --- | ---: | ---: | ---: | ---: |
-| Networks & support | 252 | 67,300 | 623 | 65,500 |
-| Software | 202 | 95,000 | 430 | 90,000 |
-| IT & systems | 166 | 88,100 | 339 | 82,500 |
-| Web | 95 | 65,500 | 279 | 68,300 |
-| Data | 93 | 90,000 | 167 | 80,000 |
-| Security | 29 | 100,400 | 64 | 97,300 |
+| Networks & support | 237 | 67,300 | 620 | 65,500 |
+| Software | 195 | 97,500 | 422 | 90,000 |
+| IT & systems | 158 | 87,800 | 345 | 83,100 |
+| Data | 97 | 92,500 | 177 | 80,000 |
+| Web | 92 | 65,500 | 278 | 68,300 |
+| Security | 28 | 98,300 | 62 | 97,000 |
 
 ## Toronto compared with Canada's other tech hubs (CAD)
 
@@ -169,14 +169,14 @@ _The eight economic regions with the most distinct tech postings, chosen by that
 
 | Region | Province | Postings | Direct % | Median all | Direct salaries | Median direct |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Toronto Region | Ontario | 5,074 | 16.5% | 99,600 | 836 | 80,000 |
-| Lower Mainland–Southwest Region | British Columbia | 1,250 | 35.6% | 83,700 | 445 | 76,800 |
-| Montréal Region | Québec | 892 | 20.7% | 90,000 | 185 | 73,000 |
-| Calgary Region | Alberta | 413 | 37.5% | 77,500 | 155 | 74,500 |
-| Ottawa Region | Ontario | 284 | 27.5% | 88,400 | 78 | 84,200 |
-| Kitchener–Waterloo–Barrie Region | Ontario | 274 | 25.2% | 80,000 | 69 | 76,700 |
-| Halifax Region | Nova Scotia | 273 | 12.5% | 94,300 | 34 | 65,800 |
-| Edmonton Region | Alberta | 265 | 44.2% | 74,900 | 117 | 73,000 |
+| Toronto Region | Ontario | 5,894 | 13.7% | 101,400 | 806 | 80,000 |
+| Lower Mainland–Southwest Region | British Columbia | 1,267 | 33.8% | 84,800 | 428 | 76,500 |
+| Montréal Region | Québec | 900 | 21.9% | 90,000 | 197 | 73,000 |
+| Calgary Region | Alberta | 413 | 34.9% | 82,000 | 144 | 74,600 |
+| Montérégie Region | Québec | 329 | 13.4% | 64,500 | 44 | 72,300 |
+| Ottawa Region | Ontario | 306 | 27.5% | 87,500 | 84 | 84,200 |
+| Kitchener–Waterloo–Barrie Region | Ontario | 292 | 25.0% | 81,900 | 73 | 76,800 |
+| Edmonton Region | Alberta | 288 | 41.7% | 77,700 | 120 | 71,800 |
 
 ## Industries of direct employer tech postings (CAD)
 
@@ -186,16 +186,16 @@ _Only employers posting on Job Bank themselves state their industry (NAICS secto
 
 | Industry | Toronto postings | Toronto % | Toronto median | Rest postings | Rest % |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Professional, scientific and technical services | 392 | 46.7% | 87,500 | 884 | 46.5% |
-| Information and cultural industries | 95 | 11.3% | 85,700 | 126 | 6.6% |
-| Wholesale trade | 46 | 5.5% | 67,800 | 70 | 3.7% |
-| Manufacturing | 44 | 5.2% | 77,000 | 100 | 5.3% |
-| Transportation and warehousing | 44 | 5.2% | 66,400 | 52 | 2.7% |
-| Educational services | 40 | 4.8% | 65,500 | 68 | 3.6% |
-| Finance and insurance | 39 | 4.6% | 84,600 | 17 | 0.9% |
-| Employment services | 27 | 3.2% | 99,500 | 34 | 1.8% |
-| Retail trade | 24 | 2.9% | 74,600 | 121 | 6.4% |
-| Administrative and support services | 17 | 2.0% | 72,800 | 80 | 4.2% |
+| Professional, scientific and technical services | 372 | 46.0% | 88,000 | 889 | 46.7% |
+| Information and cultural industries | 94 | 11.6% | 85,600 | 126 | 6.6% |
+| Wholesale trade | 47 | 5.8% | 67,300 | 73 | 3.8% |
+| Manufacturing | 43 | 5.3% | 78,000 | 101 | 5.3% |
+| Transportation and warehousing | 42 | 5.2% | 66,400 | 52 | 2.7% |
+| Educational services | 41 | 5.1% | 65,500 | 66 | 3.5% |
+| Finance and insurance | 36 | 4.4% | 83,000 | 23 | 1.2% |
+| Employment services | 27 | 3.3% | 98,800 | 33 | 1.7% |
+| Retail trade | 21 | 2.6% | 74,900 | 119 | 6.3% |
+| Construction | 17 | 2.1% | 78,000 | 54 | 2.8% |
 
 ## Schedule and permanence of tech postings
 
@@ -203,14 +203,14 @@ _Schedule (full or part time) is reported by both sources and covers all posting
 
 | Measure | Value | Toronto postings | Toronto % | Rest postings | Rest % |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Schedule | Full time | 4,523 | 89.1% | 5,862 | 93.9% |
-| Schedule | Part time | 475 | 9.4% | 206 | 3.3% |
-| Schedule | Not stated | 69 | 1.4% | 151 | 2.4% |
-| Schedule | Part time leading to full time | 7 | 0.1% | 24 | 0.4% |
-| Permanence (direct postings) | Permanent employment | 787 | 93.9% | 1,668 | 87.8% |
-| Permanence (direct postings) | Term or contract | 45 | 5.4% | 221 | 11.6% |
+| Schedule | Full time | 5,168 | 87.7% | 6,046 | 93.7% |
+| Schedule | Part time | 645 | 10.9% | 209 | 3.2% |
+| Schedule | Not stated | 76 | 1.3% | 170 | 2.6% |
+| Schedule | Part time leading to full time | 5 | 0.1% | 26 | 0.4% |
+| Permanence (direct postings) | Permanent employment | 757 | 93.7% | 1,669 | 87.7% |
+| Permanence (direct postings) | Term or contract | 46 | 5.7% | 226 | 11.9% |
 | Permanence (direct postings) | Seasonal employment | 4 | 0.5% | 3 | 0.2% |
-| Permanence (direct postings) | Casual employment | 2 | 0.2% | 7 | 0.4% |
+| Permanence (direct postings) | Casual employment | 1 | 0.1% | 6 | 0.3% |
 
 ## Salary by seniority word in employer titles, Toronto Region tech postings (CAD)
 
@@ -220,13 +220,24 @@ _Only external job board postings keep the title the employer wrote, so this tab
 
 | Level | Postings | Template % | Median all | Non template postings | Median non template |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Intern or co-op | 62 | 61.3% | 93,300 | 24 | 76,000 |
-| Junior | 18 | 0.0% | 72,500 | 18 | 72,500 |
-| Intermediate | 33 | 15.2% | 95,000 | 28 | 94,300 |
-| Senior | 902 | 41.7% | 103,700 | 526 | 119,900 |
-| Lead or principal | 199 | 70.4% | 103,700 | 59 | 120,000 |
-| Manager or director | 182 | 58.2% | 102,200 | 76 | 112,500 |
-| No level word | 2,470 | 26.9% | 101,400 | 1,805 | 95,000 |
+| Intern or co-op | 71 | 66.2% | 93,300 | 24 | 72,600 |
+| Junior | 20 | 0.0% | 72,500 | 20 | 72,500 |
+| Intermediate | 53 | 9.4% | 26,300 | 48 | 26,300 |
+| Senior | 1,115 | 39.7% | 103,700 | 672 | 112,700 |
+| Lead or principal | 243 | 68.3% | 103,700 | 77 | 120,000 |
+| Manager or director | 212 | 56.6% | 103,700 | 92 | 118,700 |
+| No level word | 2,992 | 26.1% | 103,700 | 2,211 | 103,800 |
+
+## Tech postings listed in ten or more economic regions, by month
+
+_A data quality check. Almost every tech posting covers one to three of Canada's 76 economic regions; a few external job board ads are listed in dozens, one row per city, and inflate row counts (not distinct postings). Wide postings are ads in 10 or more regions; months without any are left out._
+
+| Month | Wide postings | Most regions | Wide rows | Tech rows | Wide share of rows % |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2026-01 | 1 | 13 | 16 | 1,301 | 1.2% |
+| 2026-07 | 1 | 65 | 287 | 1,225 | 23.4% |
+| 2026-10 | 3 | 43 | 226 | 1,205 | 18.8% |
+| 2026-11 | 14 | 74 | 10,014 | 10,941 | 91.5% |
 
 ---
 

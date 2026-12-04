@@ -25,7 +25,7 @@ month to month.
 
 The [dashboard](https://jonahernan99.github.io/toronto-tech-job-market/) is a
 static page on GitHub Pages with no server. `jobmarket export` writes one row
-per tech posting and economic region (11,756 rows for 11,025 postings, no
+per tech posting and economic region (13,638 rows for 12,195 postings, no
 employer names) to
 [`dashboard/data/tech_postings.csv`](dashboard/data/tech_postings.csv), and the
 page computes every count and median from that file in the browser, with the
@@ -51,12 +51,12 @@ postings give $95,000 in Toronto and $90,000 elsewhere in both.
 
 ## First findings
 
-From the 12 monthly files for November 2025 to October 2026 (601,330 rows,
-11,025 distinct tech postings, 5,074 of them in the Toronto Region). The full
+From the 12 monthly files for December 2025 to November 2026 (618,074 rows,
+12,195 distinct tech postings, 5,894 of them in the Toronto Region). The full
 tables are in [`reports/summary.md`](reports/summary.md).
 
-1. **Toronto holds about half of Canada's tech postings on Job Bank:** 51% of
-   software postings and 55% of data postings are in the Toronto Region.
+1. **Toronto holds about half of Canada's tech postings on Job Bank:** 54% of
+   software postings and 54% of data postings are in the Toronto Region.
 2. **Advertised salaries are higher in Toronto, but by less than the headline
    numbers suggest.** Across all postings, the median is higher in every tech
    family:
@@ -65,80 +65,84 @@ tables are in [`reports/summary.md`](reports/summary.md).
 
    | Family | Toronto | Rest of Canada |
    | --- | ---: | ---: |
-   | Software | $117,500 | $92,500 |
-   | Security | $104,300 | $100,700 |
-   | Data | $103,700 | $89,500 |
-   | IT & systems | $93,300 | $81,000 |
-   | Web | $83,100 | $72,800 |
-   | Networks & support | $74,900 | $69,200 |
+   | Software | $120,000 | $93,600 |
+   | Security | $106,200 | $97,000 |
+   | Data | $103,700 | $89,400 |
+   | IT & systems | $94,800 | $81,100 |
+   | Web | $83,200 | $72,800 |
+   | Networks & support | $75,900 | $69,200 |
 
    Many of these salaries come from external job boards that reuse one wide
    range per occupation (finding 6). Counting only postings that employers
    publish on Job Bank themselves, Toronto still pays more in five of six
-   families, but the gaps shrink: software $95,000 vs. $90,000, data $90,000
+   families, but the gaps shrink: software $97,500 vs. $90,000, data $92,500
    vs. $80,000, and web pays *less* in Toronto ($65,500 vs. $68,300). The
-   direct postings are fewer (29 to 252 per family in Toronto), so these
+   direct postings are fewer (28 to 237 per family in Toronto), so these
    figures are noisier.
 
 3. **The most advertised Toronto roles** are information systems specialists
-   (1,381 postings), software developers (909), software engineers (621) and
-   data scientists (421).
-4. **Toronto's share dropped in the second half of the period,** from about
-   50% between December and April to 38–43% between June and October. One
-   year of data cannot tell a seasonal pattern from a trend.
+   (1,750 postings), software developers (1,171), software engineers (696) and
+   data scientists (477).
+4. **Toronto's share dropped in the second half of the period,** from 50–59%
+   between December and May to 35–46% between June and November (35% in
+   November, the lowest month). One year of data cannot tell a seasonal
+   pattern from a trend.
 
    ![Monthly tech postings, Toronto Region vs. Canada](reports/figures/monthly_trend.png)
 5. **Most postings ask for a degree and some experience.** Of the Toronto tech
-   postings that state requirements, half ask for a bachelor's degree and
-   48% ask for 1 to 3 years of experience.
-6. **A quarter of salaries are templates, not offers.** 21 wide ranges, such
-   as $30.00 to $69.74 an hour for data scientists or $35.00 to $91.35 for
-   software engineers, each used for a single occupation, cover 27% of Toronto
-   tech postings with a salary. All of them come from external job boards and
-   repeat across months and job titles; none appears in a direct employer
-   posting. A range that wide says little about what one job pays, and its
-   midpoint is what enters the median.
+   postings that state requirements, half ask for a bachelor's degree, and
+   about a quarter each ask for 1 to 2 years and for 2 to 3 years of
+   experience (24%).
+6. **More than a quarter of salaries are templates, not offers.** 22 wide
+   ranges, such as $30.00 to $69.74 an hour for data scientists or $35.00 to
+   $91.35 for software engineers, almost all tied to a single occupation,
+   cover 28% of Toronto tech postings with a salary. All of them come from
+   external job boards and repeat across months and job titles; none appears
+   in a direct employer posting. A range that wide says little about what one
+   job pays, and its midpoint is what enters the median.
 7. **Pay rises with the experience asked for.** In direct employer postings,
-   the median goes from about $61,000 to $71,000 for roles asking up to 2
-   years, to $93,600 for 3 to 5 years and $109,200 for 5 years or more.
+   the median goes from about $61,000 to $71,500 for roles asking up to 2
+   years, to $93,200 for 3 to 5 years and $108,500 for 5 years or more.
 
    ![Salary by experience asked for in Toronto Region tech postings](reports/figures/salary_by_experience.png)
 8. **Toronto has four times the tech postings of any other region, but not the
-   highest direct pay.** Vancouver (1,250 postings) and Montréal (892) follow
-   Toronto's 5,074. Across all postings Toronto's median is the highest
-   ($99,600), but in direct employer postings Ottawa is above it ($84,200 from
-   78 salaries vs. $80,000), and Vancouver, Kitchener–Waterloo, Calgary,
-   Montréal and Edmonton are within $3,300 to $7,000. Halifax shows how much
-   external boards can move a median: $94,300 across all postings, $65,800 in
-   its 34 direct ones. Salaries are not adjusted for the cost of living.
+   highest direct pay.** Vancouver (1,267 postings) and Montréal (900) follow
+   Toronto's 5,894. Across all postings Toronto's median is the highest
+   ($101,400), but in direct employer postings Ottawa is above it ($84,200 from
+   84 salaries vs. $80,000), and Kitchener–Waterloo, Vancouver and Calgary are
+   within $3,200 to $5,400. Only 14% of Toronto's postings are direct, so its
+   all-postings median mostly reflects external job boards. Salaries are not
+   adjusted for the cost of living.
 
    ![Median salaries in the eight largest tech regions, all postings vs. direct employer postings](reports/figures/tech_hubs.png)
 9. **Direct postings come mostly from professional services, not finance.**
    Only employers posting on Job Bank themselves state an industry. In
-   Toronto, 47% of those tech postings come from professional, scientific and
+   Toronto, 46% of those tech postings come from professional, scientific and
    technical services, the sector that includes IT consulting and computer
-   systems design, and 11% from information and cultural industries. Finance
-   and insurance, a major tech employer in Toronto, accounts for 5%: 39
+   systems design, and 12% from information and cultural industries. Finance
+   and insurance, a major tech employer in Toronto, accounts for 4%: 36
    postings in a year. Employers that recruit through their own career sites
    are largely missing, one more reason to read these figures as a sample.
 
    ![Industries of direct employer tech postings, Toronto Region vs. rest of Canada](reports/figures/direct_industries.png)
 10. **Most tech postings are full time and permanent, but Toronto has more
-    part-time ads.** 89% of Toronto postings are full time, against 94%
-    elsewhere. Of the 475 part-time Toronto postings, 465 come from external
-    job boards and 357 are for information systems specialists. Among direct
+    part-time ads.** 88% of Toronto postings are full time, against 94%
+    elsewhere. Of the 645 part-time Toronto postings, 636 come from external
+    job boards and 523 are for information systems specialists. Among direct
     postings, 94% of Toronto roles are permanent; elsewhere term or contract
-    roles are twice as common (11.6% vs. 5.4%).
+    roles are twice as common (11.9% vs. 5.7%).
 11. **Template ranges hide the pay gap between levels.** External job board
     postings keep the title the employer wrote, so their level words can be
     read. Across all of them, the median barely moves with the level: $93,300
-    for intern or co-op titles, $103,700 for senior and lead titles. Most of
-    those intern and lead postings use template ranges (61% and 70%). Without
-    the template ranges, senior and lead titles pay about $120,000, titles
-    with no level word $95,000, and the few junior ones $72,500 (18 postings).
-    The level words come from simple rules over titles (see
+    for intern or co-op titles, $103,700 for senior, lead and manager titles.
+    Most of those intern and lead postings use template ranges (66% and 68%).
+    Without the template ranges, lead titles pay $120,000, manager titles
+    $118,700, senior titles $112,700, titles with no level word $103,800, and
+    the few junior ones $72,500 (20 postings). The level words come from
+    simple rules over titles (see
     [`15_toronto_salary_by_title_level.sql`](src/jobmarket/sql/analysis/15_toronto_salary_by_title_level.sql)),
-    and some groups are small.
+    and some groups are small; the intermediate group is distorted by
+    $101-a-day contract requisitions (see [Limitations](#limitations)).
 
     ![Median salary by level word in Toronto tech titles, all postings vs. without template ranges](reports/figures/title_levels.png)
 
@@ -150,18 +154,22 @@ applying to hire through federal programs.
 ## How the numbers are counted
 
 - **Rows vs. distinct postings.** Job Bank lists one row per work location, so
-  14% of rows repeat an ad in another city. Analyses count distinct postings,
-  matched by title, occupation, date, salary and terms. The data has no
+  15% of rows repeat an ad in another city. Analyses count distinct postings,
+  matched by the standard and the employer's title, occupation, date, salary
+  and terms. The employer's title keeps apart different ads that external
+  boards post on the same day with the same template salary. The data has no
   employer name, so identical ads from different employers would merge too.
 - **Plausible salaries only.** Some postings enter an hourly rate as a yearly
   salary or the reverse. Salaries whose implied hourly rate falls outside $12
-  to $250 are excluded from salary statistics (0.4% of hourly and 1.3% of
+  to $250 are excluded from salary statistics (0.4% of hourly and 1.4% of
   yearly salaries).
 - **Medians, not averages,** with each posting counted once per region.
 - **Part-time postings.** Most give an hourly rate without weekly hours, so
   their pay is annualized at 40 hours, a full-time equivalent. Leaving every
-  part-time posting out changes no family median by more than $1,300.
-- **Direct vs. external postings.** 83% of Toronto tech postings come from
+  part-time posting out changes no Toronto family median by more than $1,500;
+  the largest change elsewhere is $3,700, for security roles outside Toronto
+  (19 part-time postings).
+- **Direct vs. external postings.** 86% of Toronto tech postings come from
   external job boards, which do not report education or experience and often
   reuse occupation-wide salary ranges. Salaries are shown for all postings and
   for direct employer postings alone, so the effect of those ranges is visible.
@@ -267,6 +275,19 @@ Real government data is messy. The pipeline deals with:
   Toronto reuse one wide range per occupation. They are kept, since they are
   real advertised ranges, but measured in a separate table and compared with
   direct postings. Why the boards use them cannot be determined from the data.
+- **Contract requisitions at $101 a day:** 237 Toronto tech postings from
+  public-sector contract requisitions (titles starting "RQ") give $101 a day,
+  while other requisitions pay $67 to $100 an hour, so $101 is probably an
+  hourly rate entered as daily or a placeholder. At about $26,300 a year it
+  passes the plausibility check. It lowers the Toronto IT & systems median by
+  $2,100 and the software median not at all, but it dominates the small
+  "intermediate" title group, whose median is not meaningful.
+- **Ads listed in dozens of regions.** In November 2026 a few external job
+  board ads, mostly "remote specialist" roles at $50 an hour, were listed in
+  up to 74 of the 76 economic regions: 91.5% of that month's tech rows. Counts
+  of distinct postings are barely affected, but each such ad counts once in
+  every region it lists, and row counts are not comparable across months. The
+  report tracks these ads in its own table.
 - **Salary outliers exist** (for example, hourly rates entered as yearly). They
   are flagged with a documented rule and excluded from salary statistics, but a
   wrong salary inside the $12 to $250 hourly range cannot be detected.

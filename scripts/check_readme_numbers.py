@@ -27,8 +27,10 @@ from pathlib import Path
 NOT_IN_REPORT = {
     "$35.00": "an example template range seen in the raw data (software engineers)",
     "$91.35": "an example template range seen in the raw data (software engineers)",
-    "$3,300": "difference between two report medians (Toronto 80,000, Vancouver 76,700)",
-    "$7,000": "difference between two report medians (Toronto 80,000, Montreal 73,000)",
+    "$3,200": "difference between two report medians (Toronto 80,000, Kitchener 76,800)",
+    "$5,400": "difference between two report medians (Toronto 80,000, Calgary 74,600)",
+    "$101": "daily rate of Ontario contract requisitions seen in the raw data (limitations)",
+    "$62,000": "annual equivalent of the $30.00 hourly template example (notebook)",
     "$145,000": "annual equivalent of the $69.74 hourly template example (notebook)",
 }
 
