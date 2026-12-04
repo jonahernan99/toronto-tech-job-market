@@ -32,7 +32,7 @@ def as_dicts(table):
 
 def test_every_query_has_a_title_and_notes():
     queries = load_queries()
-    assert [q.name[:2] for q in queries] == [f"{i:02d}" for i in range(1, 16)]
+    assert [q.name[:2] for q in queries] == [f"{i:02d}" for i in range(1, 17)]
     for query in queries:
         assert query.title and query.title != query.name
         assert query.notes
@@ -83,7 +83,7 @@ def test_salary_quality_counts_implausible_rows(con):
 
 def test_all_queries_run_on_the_fixture(month_files):
     tables = run_analysis(build_database(month_files))
-    assert len(tables) == 15
+    assert len(tables) == 16
     assert all(table.columns for table in tables)
 
 
@@ -301,3 +301,21 @@ def test_title_levels_split_template_ranges_from_individual_salaries(tmp_path):
     assert (senior["non_template_postings"], senior["median_non_template"]) == (2, 125000)
     assert levels["Manager or director"]["median_non_template"] == 110000
     assert levels["No level word"]["median_non_template"] == 85000
+
+
+def test_wide_postings_flag_ads_listed_in_many_regions(tmp_path):
+    regions = [f"Region {i}" for i in range(12)]
+    rows = [row(f"w{i}", city=f"City {i}", region=name) for i, name in enumerate(regions)]
+    rows += [row(f"n{i}", noc="21211", city=f"City {i}", region=regions[i]) for i in range(3)]
+    october = write_month(tmp_path / "2026-10.csv", rows)
+    september = write_month(tmp_path / "2026-09.csv", [row("s1")])
+    tables = by_name(run_analysis(build_database([september, october])))
+    (wide,) = as_dicts(tables["16_wide_postings"])  # September has none and is left out
+    assert wide == {
+        "month": "2026-10",
+        "wide_postings": 1,
+        "most_regions": 12,
+        "wide_rows": 12,
+        "tech_rows": 15,
+        "wide_share_of_rows_pct": 80.0,
+    }

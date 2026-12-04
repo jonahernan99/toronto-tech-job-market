@@ -86,7 +86,7 @@ def test_refresh_downloads_builds_reports_and_exports(month_files, tmp_path, mon
     out = capsys.readouterr().out
     assert code == EXIT_OK
     assert "Months: 2025-11 to 2026-10" in out
-    assert out.index("Loaded") < out.index("Wrote 15 tables") < out.index("rows, one per tech")
+    assert out.index("Loaded") < out.index("Wrote 16 tables") < out.index("rows, one per tech")
     assert "Refreshed" in out
     assert report.exists() and extract.exists()
 
