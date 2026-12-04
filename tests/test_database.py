@@ -167,6 +167,28 @@ def test_same_ad_in_two_cities_shares_a_posting_key(tmp_path):
     assert con.sql("select count(distinct posting_key) from postings").fetchall()[0][0] == 2
 
 
+def test_external_ads_with_different_employer_titles_get_different_keys(tmp_path):
+    # External boards reuse one salary range per occupation, so two different ads
+    # can match on everything but the title the employer wrote.
+    external = {"external": "1", "low": "30", "high": "69.74"}
+    con = build_one_month(
+        tmp_path,
+        [
+            row("lead", city="Toronto", original_title="Lead Business Systems Analyst", **external),
+            row("sr", city="Toronto", original_title="Sr. Technical Business Analyst", **external),
+            row(
+                "lead-ottawa",
+                city="Ottawa",
+                original_title="lead business systems analyst",
+                **external,
+            ),
+        ],
+    )
+    keys = dict(con.sql("select posting_id, posting_key from postings").fetchall())
+    assert keys["lead"] != keys["sr"]
+    assert keys["lead"] == keys["lead-ottawa"]  # same ad in another city, case ignored
+
+
 def test_education_and_experience_get_short_labels_and_ranks(tmp_path):
     con = build_one_month(
         tmp_path,

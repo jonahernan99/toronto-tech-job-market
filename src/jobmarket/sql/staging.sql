@@ -18,10 +18,14 @@
 -- salary statistics.
 --
 -- posting_key: Job Bank lists one row per work location, so the same posting
--- can appear once per city. Rows sharing title, occupation, first posting date,
--- salary, employment terms and month get the same key. The data has no
--- employer name, so different employers posting identical ads would also share
--- a key: report both row counts and distinct keys.
+-- can appear once per city. Rows sharing the standard and the employer's title,
+-- occupation, first posting date, salary, employment terms and month get the
+-- same key. The employer's title matters for external job boards, which reuse
+-- one salary range per occupation: without it, different ads posted the same
+-- day in the same city ("Lead Business Systems Analyst", "Sr. Technical
+-- Business Analyst") would merge. The data has no employer name, so different
+-- employers posting identical ads would still share a key: report both row
+-- counts and distinct keys.
 --
 -- Titles: job_title is a standard title from the NOC index that Job Bank assigns;
 -- original_title is the title the employer wrote. Only postings from external
@@ -91,7 +95,8 @@ select
             then a.annual_salary / (coalesce(a.weekly_hours, 40) * 52) between 12 and 250
     end as salary_is_plausible,
     md5(concat_ws('|',
-        lower(coalesce(a.job_title, '')), coalesce(a.noc_code, ''),
+        lower(coalesce(a.job_title, '')), lower(coalesce(a.original_title, '')),
+        coalesce(a.noc_code, ''),
         coalesce(cast(a.first_posting_date as varchar), ''), coalesce(a.salary_per, ''),
         coalesce(cast(a.salary_min as varchar), ''), coalesce(cast(a.salary_max as varchar), ''),
         coalesce(a.employment_type, ''), coalesce(a.employment_term, ''),
