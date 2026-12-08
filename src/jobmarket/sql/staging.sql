@@ -17,6 +17,16 @@
 -- $520,000 a year). Implausible salaries stay visible but are excluded from
 -- salary statistics.
 --
+-- One unit error passes that check: Ontario public-sector IT contract
+-- requisitions, whose employer titles start "RQ" and a digit ("RQ6 - Technology
+-- Architect - Senior"). Those that give an hourly rate pay $55 to $100 an hour
+-- (median $86.90); those labelled per day give $101 to $142, almost all exactly
+-- $101, which would be $12.60 an hour for senior IT contractors. The amount is
+-- an hourly figure or a placeholder, not a daily rate, so their per-day
+-- salaries are treated as implausible. A general floor at the minimum wage
+-- would not do this job: legitimate tipped and student rates in Quebec and
+-- Alberta fall between $12 and $15 an hour.
+--
 -- posting_key: Job Bank lists one row per work location, so the same posting
 -- can appear once per city. Rows sharing the standard and the employer's title,
 -- occupation, first posting date, salary, employment terms and month get the
@@ -93,6 +103,10 @@ select
     case
         when a.annual_salary is not null
             then a.annual_salary / (coalesce(a.weekly_hours, 40) * 52) between 12 and 250
+                and not (
+                    a.salary_per = 'Day'
+                    and regexp_matches(coalesce(a.original_title, ''), '^\s*RQ\d', 'i')
+                )
     end as salary_is_plausible,
     md5(concat_ws('|',
         lower(coalesce(a.job_title, '')), lower(coalesce(a.original_title, '')),

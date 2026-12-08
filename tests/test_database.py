@@ -137,6 +137,24 @@ def test_salary_plausibility_catches_swapped_units(tmp_path):
     }
 
 
+def test_daily_rates_of_rq_contract_requisitions_are_implausible(tmp_path):
+    con = build_one_month(
+        tmp_path,
+        [
+            row("rq-day", per="Day", low="101", high="101", original_title="RQ6 - Architect"),
+            row("rq-hour", per="Hour", low="87", high="87", original_title="RQ3 - Sr. Developer"),
+            row("other-day", per="Day", low="400", high="400", original_title="IT consultant"),
+            row("word-rq", per="Day", low="400", high="400", original_title="RQA analyst"),
+        ],
+    )
+    assert plausibility(con) == {
+        "rq-day": False,
+        "rq-hour": True,
+        "other-day": True,
+        "word-rq": True,
+    }
+
+
 @pytest.mark.parametrize(
     ("rate", "plausible"), [("11.99", False), ("12", True), ("250", True), ("250.5", False)]
 )
