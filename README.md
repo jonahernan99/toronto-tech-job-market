@@ -96,7 +96,7 @@ tables are in [`reports/summary.md`](reports/summary.md).
 6. **More than a quarter of salaries are templates, not offers.** 22 wide
    ranges, such as $30.00 to $69.74 an hour for data scientists or $35.00 to
    $91.35 for software engineers, almost all tied to a single occupation,
-   cover 28% of Toronto tech postings with a salary. All of them come from
+   cover 29% of Toronto tech postings with a salary. All of them come from
    external job boards and repeat across months and job titles; none appears
    in a direct employer posting. A range that wide says little about what one
    job pays, and its midpoint is what enters the median.
