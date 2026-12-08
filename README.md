@@ -68,7 +68,7 @@ tables are in [`reports/summary.md`](reports/summary.md).
    | Software | $120,000 | $93,600 |
    | Security | $106,200 | $97,000 |
    | Data | $103,700 | $89,400 |
-   | IT & systems | $94,800 | $81,100 |
+   | IT & systems | $96,900 | $81,100 |
    | Web | $83,200 | $72,800 |
    | Networks & support | $75,900 | $69,200 |
 
@@ -108,7 +108,7 @@ tables are in [`reports/summary.md`](reports/summary.md).
 8. **Toronto has four times the tech postings of any other region, but not the
    highest direct pay.** Vancouver (1,267 postings) and Montréal (900) follow
    Toronto's 5,894. Across all postings Toronto's median is the highest
-   ($101,400), but in direct employer postings Ottawa is above it ($84,200 from
+   ($101,900), but in direct employer postings Ottawa is above it ($84,200 from
    84 salaries vs. $80,000), and Kitchener–Waterloo, Vancouver and Calgary are
    within $3,200 to $5,400. Only 14% of Toronto's postings are direct, so its
    all-postings median mostly reflects external job boards. Salaries are not
@@ -133,16 +133,16 @@ tables are in [`reports/summary.md`](reports/summary.md).
     roles are twice as common (11.9% vs. 5.7%).
 11. **Template ranges hide the pay gap between levels.** External job board
     postings keep the title the employer wrote, so their level words can be
-    read. Across all of them, the median barely moves with the level: $93,300
-    for intern or co-op titles, $103,700 for senior, lead and manager titles.
-    Most of those intern and lead postings use template ranges (66% and 68%).
-    Without the template ranges, lead titles pay $120,000, manager titles
-    $118,700, senior titles $112,700, titles with no level word $103,800, and
-    the few junior ones $72,500 (20 postings). The level words come from
-    simple rules over titles (see
+    read. Across all of them, the median moves little with the level: $93,300
+    for intern or co-op titles, $103,700 for lead and manager titles and
+    $111,200 for senior ones. Most of those intern and lead postings use
+    template ranges (66% and 68%). Without the template ranges, senior titles
+    pay $123,300, lead titles $120,000, manager titles $118,700, titles with no
+    level word $103,800, and intern or co-op titles $72,600. The level words
+    come from simple rules over titles (see
     [`15_toronto_salary_by_title_level.sql`](src/jobmarket/sql/analysis/15_toronto_salary_by_title_level.sql)),
-    and some groups are small; the intermediate group is distorted by
-    $101-a-day contract requisitions (see [Limitations](#limitations)).
+    and the junior and intermediate groups are too small to read (17 and 19
+    postings without template ranges).
 
     ![Median salary by level word in Toronto tech titles, all postings vs. without template ranges](reports/figures/title_levels.png)
 
@@ -255,6 +255,17 @@ Real government data is messy. The pipeline deals with:
   [`staging.sql`](src/jobmarket/sql/staging.sql).
 - **Occupation filters:** a code prefix such as `212` would also match
   architects and urban planners, so tech occupations are listed explicitly.
+- **Hourly rates labelled per day:** Ontario public-sector IT contract
+  requisitions (employer titles starting "RQ" and a digit) that give an hourly
+  rate pay mostly $55 to $100 an hour, median $86.90. Those labelled per day
+  give $101 to $142, almost always exactly $101: $12.60 an hour for senior IT
+  contractors, so the figure is an hourly rate or a placeholder, not a daily
+  rate. Their per-day salaries are treated as implausible (317 rows, 237
+  Toronto tech postings). A general floor at the minimum wage would not have
+  worked: legitimate tipped and student rates in Quebec and Alberta fall
+  between $12 and $15 an hour. Excluding them raised the Toronto IT & systems
+  median from $94,800 to $96,900 and the software developers' median from
+  $111,200 to $120,000.
 
 ## Limitations
 
@@ -275,13 +286,6 @@ Real government data is messy. The pipeline deals with:
   Toronto reuse one wide range per occupation. They are kept, since they are
   real advertised ranges, but measured in a separate table and compared with
   direct postings. Why the boards use them cannot be determined from the data.
-- **Contract requisitions at $101 a day:** 237 Toronto tech postings from
-  public-sector contract requisitions (titles starting "RQ") give $101 a day,
-  while other requisitions pay $67 to $100 an hour, so $101 is probably an
-  hourly rate entered as daily or a placeholder. At about $26,300 a year it
-  passes the plausibility check. It lowers the Toronto IT & systems median by
-  $2,100 and the software median not at all, but it dominates the small
-  "intermediate" title group, whose median is not meaningful.
 - **Ads listed in dozens of regions.** In November 2026 a few external job
   board ads, mostly "remote specialist" roles at $50 an hour, were listed in
   up to 74 of the 76 economic regions: 91.5% of that month's tech rows. Counts

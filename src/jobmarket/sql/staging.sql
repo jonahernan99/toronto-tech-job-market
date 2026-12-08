@@ -19,7 +19,7 @@
 --
 -- One unit error passes that check: Ontario public-sector IT contract
 -- requisitions, whose employer titles start "RQ" and a digit ("RQ6 - Technology
--- Architect - Senior"). Those that give an hourly rate pay $55 to $100 an hour
+-- Architect - Senior"). Those that give an hourly rate pay mostly $55 to $100 an hour
 -- (median $86.90); those labelled per day give $101 to $142, almost all exactly
 -- $101, which would be $12.60 an hour for senior IT contractors. The amount is
 -- an hourly figure or a placeholder, not a daily rate, so their per-day
