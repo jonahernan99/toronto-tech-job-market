@@ -1,6 +1,6 @@
 # Toronto Tech Job Market: SQL Analysis Report
 
-Generated on 2026-12-04 by `jobmarket report` from the queries in [`src/jobmarket/sql/analysis`](../src/jobmarket/sql/analysis). Salaries are in CAD.
+Generated on 2026-12-08 by `jobmarket report` from the queries in [`src/jobmarket/sql/analysis`](../src/jobmarket/sql/analysis). Salaries are in CAD.
 
 ## Overview
 
@@ -31,11 +31,11 @@ _Plausible salaries only, one row per posting and region so an ad repeated in ma
 
 | Family | Toronto postings | Toronto median | Rest postings | Rest of canada median |
 | --- | ---: | ---: | ---: | ---: |
-| IT & systems | 2,058 | 94,800 | 1,991 | 81,100 |
-| Software | 1,918 | 120,000 | 1,644 | 93,600 |
-| Data | 698 | 103,700 | 595 | 89,400 |
+| IT & systems | 1,956 | 96,900 | 1,990 | 81,100 |
+| Software | 1,788 | 120,000 | 1,644 | 93,600 |
+| Data | 695 | 103,700 | 595 | 89,400 |
 | Networks & support | 531 | 75,900 | 1,308 | 69,200 |
-| Web | 378 | 83,200 | 503 | 72,800 |
+| Web | 376 | 83,200 | 503 | 72,800 |
 | Security | 272 | 106,200 | 313 | 97,000 |
 
 ## Top tech occupations in the Toronto Region
@@ -44,12 +44,12 @@ _Distinct postings, with the salary range of those that state a plausible salary
 
 | Occupation | Postings | With salary | P25 | Median | P75 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Information systems specialists | 1,750 | 1,728 | 60,000 | 93,600 | 124,800 |
-| Software developers and programmers | 1,171 | 1,161 | 88,400 | 111,200 | 120,000 |
-| Software engineers and designers | 696 | 695 | 113,900 | 122,800 | 131,400 |
-| Data scientists | 477 | 474 | 98,400 | 103,700 | 108,200 |
+| Information systems specialists | 1,750 | 1,626 | 65,000 | 97,200 | 124,800 |
+| Software developers and programmers | 1,171 | 1,042 | 99,500 | 120,000 | 120,000 |
+| Software engineers and designers | 696 | 684 | 115,000 | 122,800 | 131,400 |
+| Data scientists | 477 | 471 | 98,400 | 103,700 | 108,200 |
 | Business systems specialists | 330 | 330 | 93,300 | 95,900 | 96,900 |
-| Web developers and programmers | 326 | 325 | 74,500 | 83,200 | 120,000 |
+| Web developers and programmers | 326 | 323 | 75,000 | 83,200 | 120,000 |
 | Cybersecurity specialists | 272 | 272 | 101,900 | 106,200 | 106,200 |
 | Computer network and web technicians | 213 | 212 | 65,900 | 77,000 | 120,000 |
 | User support technicians | 199 | 198 | 57,300 | 66,400 | 72,000 |
@@ -118,7 +118,7 @@ _Rows whose implied hourly rate falls outside $12 to $250 are flagged as implaus
 | Year | 88,242 | 1,223 | 1.4% |
 | Month | 4,383 | 348 | 7.9% |
 | Bi-weekly | 2,447 | 168 | 6.9% |
-| Day | 2,286 | 222 | 9.7% |
+| Day | 2,286 | 539 | 23.6% |
 | Week | 2,226 | 147 | 6.6% |
 | missing | 1,013 | 0 | 0.0% |
 
@@ -145,8 +145,8 @@ _A repeated wide range is a minimum and maximum that differ (for example $30.00 
 | Source | Postings with salary | In repeated ranges | Repeated % |
 | --- | ---: | ---: | ---: |
 | Direct employer postings | 806 | 0 | 0.0% |
-| External job boards | 5,049 | 1,642 | 32.5% |
-| All | 5,855 | 1,642 | 28.0% |
+| External job boards | 4,812 | 1,642 | 34.1% |
+| All | 5,618 | 1,642 | 29.2% |
 
 ## Median annual salary by family, direct employer postings only (CAD)
 
@@ -169,13 +169,13 @@ _The eight economic regions with the most distinct tech postings, chosen by that
 
 | Region | Province | Postings | Direct % | Median all | Direct salaries | Median direct |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Toronto Region | Ontario | 5,894 | 13.7% | 101,400 | 806 | 80,000 |
+| Toronto Region | Ontario | 5,894 | 13.7% | 101,900 | 806 | 80,000 |
 | Lower Mainland–Southwest Region | British Columbia | 1,267 | 33.8% | 84,800 | 428 | 76,500 |
 | Montréal Region | Québec | 900 | 21.9% | 90,000 | 197 | 73,000 |
 | Calgary Region | Alberta | 413 | 34.9% | 82,000 | 144 | 74,600 |
 | Montérégie Region | Québec | 329 | 13.4% | 64,500 | 44 | 72,300 |
 | Ottawa Region | Ontario | 306 | 27.5% | 87,500 | 84 | 84,200 |
-| Kitchener–Waterloo–Barrie Region | Ontario | 292 | 25.0% | 81,900 | 73 | 76,800 |
+| Kitchener–Waterloo–Barrie Region | Ontario | 292 | 25.0% | 82,200 | 73 | 76,800 |
 | Edmonton Region | Alberta | 288 | 41.7% | 77,700 | 120 | 71,800 |
 
 ## Industries of direct employer tech postings (CAD)
@@ -221,9 +221,9 @@ _Only external job board postings keep the title the employer wrote, so this tab
 | Level | Postings | Template % | Median all | Non template postings | Median non template |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Intern or co-op | 71 | 66.2% | 93,300 | 24 | 72,600 |
-| Junior | 20 | 0.0% | 72,500 | 20 | 72,500 |
-| Intermediate | 53 | 9.4% | 26,300 | 48 | 26,300 |
-| Senior | 1,115 | 39.7% | 103,700 | 672 | 112,700 |
+| Junior | 17 | 0.0% | 75,000 | 17 | 75,000 |
+| Intermediate | 24 | 20.8% | 114,700 | 19 | 116,900 |
+| Senior | 910 | 48.7% | 111,200 | 467 | 123,300 |
 | Lead or principal | 243 | 68.3% | 103,700 | 77 | 120,000 |
 | Manager or director | 212 | 56.6% | 103,700 | 92 | 118,700 |
 | No level word | 2,992 | 26.1% | 103,700 | 2,211 | 103,800 |
