@@ -1,15 +1,16 @@
-"""Command-line interface: jobmarket download, build, report, export and refresh."""
+"""Command-line interface: jobmarket download, build, report, export, refresh and the audit."""
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
 import duckdb
 
-from jobmarket import sources
+from jobmarket import audit, sources
 from jobmarket.analysis import run_analysis
 from jobmarket.charts import render_charts
 from jobmarket.database import apply_staging, build_database
@@ -80,6 +81,19 @@ def build_parser() -> argparse.ArgumentParser:
         help="Dashboard CSV file",
     )
     refresh.add_argument("--no-charts", action="store_true", help="Skip the PNG charts")
+
+    sample = commands.add_parser(
+        "audit-sample", help="Draw Toronto tech postings whose titles are labelled by hand"
+    )
+    sample.add_argument("--db", type=Path, default=Path("data/jobmarket.duckdb"), help="Database")
+    sample.add_argument("--n", type=_positive_int, default=300, help="Postings to draw")
+    sample.add_argument("--out", type=Path, required=True, help="CSV to fill in")
+
+    summary = commands.add_parser(
+        "audit-summary", help="Share of labelled postings that are not tech jobs"
+    )
+    summary.add_argument("--labels", type=Path, required=True, help="Labelled sample CSV")
+    summary.add_argument("--out", type=Path, help="Write the summary as JSON")
     return parser
 
 
@@ -173,6 +187,45 @@ def _run_refresh(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _run_audit_sample(args: argparse.Namespace) -> int:
+    if not args.db.exists():
+        print(f"error: {args.db} not found; run `jobmarket build` first", file=sys.stderr)
+        return EXIT_ERROR
+    con = duckdb.connect(str(args.db))
+    try:
+        apply_staging(con)
+        rows = audit.draw_sample(con, args.n)
+    finally:
+        con.close()
+    count = audit.write_sample(rows, args.out)
+    print(f"Wrote {count} postings to {args.out}; fill in label and reason")
+    return EXIT_OK
+
+
+def _run_audit_summary(args: argparse.Namespace) -> int:
+    summary = audit.summarize(audit.read_labels(args.labels))
+    overall = summary["overall"]
+    low, high = overall["not_tech_interval"]
+    print(
+        f"{overall['not_tech']} of {overall['postings']} sampled postings are not tech jobs: "
+        f"{overall['not_tech_share']:.1%} (95% CI {low:.1%} to {high:.1%}); "
+        f"{overall['unclear']} unclear"
+    )
+    print("Reasons:", ", ".join(f"{k} {v}" for k, v in summary["reasons"].items()))
+    for title, key in (("By family", "by_family"), ("By NOC code", "by_noc")):
+        print(f"{title}:")
+        for name, share in summary[key].items():
+            low, high = share["not_tech_interval"]
+            print(
+                f"  {name:<20} {share['not_tech']:>3}/{share['postings']:<3} not tech "
+                f"({share['not_tech_share']:.0%}, {low:.0%} to {high:.0%})"
+            )
+    if args.out is not None:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    return EXIT_OK
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     handlers = {
@@ -181,6 +234,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "report": _run_report,
         "export": _run_export,
         "refresh": _run_refresh,
+        "audit-sample": _run_audit_sample,
+        "audit-summary": _run_audit_summary,
     }
     try:
         return handlers[args.command](args)

@@ -1,0 +1,176 @@
+"""Audit of occupation codes: does a "tech" posting's title describe a tech job?
+
+The analysis counts a posting as tech when its NOC code is one of the tech
+occupations (``jobmarket.occupations``). For job board postings that code is
+assigned by Job Bank, not by the employer, and some titles show it going
+wrong: "talent acquisition specialist" and "payroll specialist" coded as
+information systems specialists, "mobile security guard" as a software
+developer.
+
+To measure how often, a random sample of Toronto Region tech postings is
+labelled by hand from the title the employer wrote. Only job board postings
+keep that title, so the audit covers them; direct postings show Job Bank's
+standard title, which always matches the code. The sample is the first ``n``
+postings ordered by a hash of their key, so it is the same on every rebuild
+of the same months, and anyone can draw it again.
+
+Labels:
+
+- ``tech``: the title describes work in one of the tech occupations;
+- ``not_tech``: it describes another occupation, with ``reason``
+  ``ai_training_gig`` for remote ads recruiting experts to rate or write
+  training data for AI models ("pharmacology specialist - fully remote |
+  upto $120 hr"), and ``other_occupation`` otherwise;
+- ``unclear``: the title alone does not tell ("specialist", "consultant").
+
+Shares come with Wilson score intervals, which stay inside 0 to 1 and behave
+well for small counts.
+"""
+
+from __future__ import annotations
+
+import csv
+import math
+from collections import Counter
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+import duckdb
+
+LABELS = ("tech", "not_tech", "unclear")
+REASONS = ("ai_training_gig", "other_occupation")
+SAMPLE_COLUMNS = (
+    "posting_key",
+    "source_month",
+    "noc_code",
+    "occupation_family",
+    "title",
+    "label",
+    "reason",
+)
+#: Changing the salt draws a different sample.
+SALT = "title-audit"
+
+SAMPLE_SQL = """
+with toronto as (
+    select *
+    from postings
+    where is_tech and is_toronto and original_title is not null
+    qualify row_number() over (partition by posting_key order by posting_id) = 1
+)
+select
+    posting_key,
+    strftime(source_month, '%Y-%m') as source_month,
+    noc_code,
+    occupation_family,
+    original_title as title
+from toronto
+order by md5(posting_key || ?), posting_key
+limit ?
+"""
+
+
+@dataclass(frozen=True)
+class Labelled:
+    posting_key: str
+    noc_code: str
+    family: str
+    title: str
+    label: str
+    reason: str
+
+
+def draw_sample(con: duckdb.DuckDBPyConnection, n: int, *, salt: str = SALT) -> list[dict]:
+    """``n`` titled Toronto Region tech postings, one row per posting, in hash order."""
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    cursor = con.execute(SAMPLE_SQL, [salt, n])
+    columns = [column[0] for column in cursor.description]
+    return [dict(zip(columns, row, strict=True)) for row in cursor.fetchall()]
+
+
+def write_sample(rows: Iterable[dict], path: str | Path) -> int:
+    """Write the sample with empty ``label`` and ``reason`` columns to fill in."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    count = 0
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=SAMPLE_COLUMNS)
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({**row, "label": "", "reason": ""})
+            count += 1
+    return count
+
+
+def read_labels(path: str | Path) -> list[Labelled]:
+    """Read a labelled sample, rejecting missing or unknown labels."""
+    with Path(path).open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    labelled = []
+    for line, row in enumerate(rows, start=2):
+        label, reason = row["label"].strip(), row["reason"].strip()
+        if label not in LABELS:
+            raise ValueError(f"{path}:{line}: label must be one of {', '.join(LABELS)}")
+        if (label == "not_tech") != (reason in REASONS):
+            raise ValueError(
+                f"{path}:{line}: not_tech needs a reason ({', '.join(REASONS)}), other labels none"
+            )
+        labelled.append(
+            Labelled(
+                row["posting_key"],
+                row["noc_code"],
+                row["occupation_family"],
+                row["title"],
+                label,
+                reason,
+            )
+        )
+    return labelled
+
+
+def wilson(successes: int, total: int, z: float = 1.96) -> tuple[float, float]:
+    """95% Wilson score interval for a proportion."""
+    if total == 0:
+        return (0.0, 1.0)
+    p = successes / total
+    centre = p + z * z / (2 * total)
+    spread = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total))
+    denominator = 1 + z * z / total
+    return ((centre - spread) / denominator, (centre + spread) / denominator)
+
+
+def _share(rows: Sequence[Labelled]) -> dict:
+    counts = Counter(row.label for row in rows)
+    total = len(rows)
+    low, high = wilson(counts["not_tech"], total)
+    return {
+        "postings": total,
+        "tech": counts["tech"],
+        "not_tech": counts["not_tech"],
+        "unclear": counts["unclear"],
+        "not_tech_share": round(counts["not_tech"] / total, 4) if total else None,
+        "not_tech_interval": [round(low, 4), round(high, 4)],
+    }
+
+
+def summarize(rows: Sequence[Labelled]) -> dict:
+    """Share of sampled postings that are not tech jobs, overall, by family and by NOC code."""
+    if not rows:
+        raise ValueError("No labelled postings")
+
+    def grouped(key) -> dict:
+        groups: dict[str, list[Labelled]] = {}
+        for row in rows:
+            groups.setdefault(key(row), []).append(row)
+        ordered = sorted(groups.items(), key=lambda item: (-len(item[1]), item[0]))
+        return {name: _share(members) for name, members in ordered}
+
+    reasons = Counter(row.reason for row in rows if row.label == "not_tech")
+    return {
+        "overall": _share(rows),
+        "reasons": {reason: reasons[reason] for reason in REASONS},
+        "by_family": grouped(lambda row: row.family),
+        "by_noc": grouped(lambda row: row.noc_code),
+    }
