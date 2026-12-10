@@ -138,7 +138,10 @@ def wilson(successes: int, total: int, z: float = 1.96) -> tuple[float, float]:
     centre = p + z * z / (2 * total)
     spread = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total))
     denominator = 1 + z * z / total
-    return ((centre - spread) / denominator, (centre + spread) / denominator)
+    # With no or all successes the bound is exactly 0 or 1; computed, rounding moves it a hair.
+    low = 0.0 if successes == 0 else (centre - spread) / denominator
+    high = 1.0 if successes == total else (centre + spread) / denominator
+    return (low, high)
 
 
 def _share(rows: Sequence[Labelled]) -> dict:

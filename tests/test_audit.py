@@ -95,8 +95,11 @@ def test_wilson_interval_matches_the_formula():
     low, high = audit.wilson(2, 5)
     assert (round(low, 4), round(high, 4)) == (0.1176, 0.7693)
     assert audit.wilson(0, 0) == (0.0, 1.0)
-    low, high = audit.wilson(0, 10)
-    assert low == pytest.approx(0.0, abs=1e-12) and 0 < high < 0.35
+    for total in range(1, 40):
+        low, high = audit.wilson(0, total)
+        assert low == 0.0 and 0 < high < 1
+        low, high = audit.wilson(total, total)
+        assert 0 < low < 1 and high == 1.0
 
 
 @pytest.mark.parametrize(
