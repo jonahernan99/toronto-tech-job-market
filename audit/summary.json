@@ -1,0 +1,241 @@
+{
+  "overall": {
+    "postings": 300,
+    "tech": 210,
+    "not_tech": 64,
+    "unclear": 26,
+    "not_tech_share": 0.2133,
+    "not_tech_interval": [
+      0.1708,
+      0.2632
+    ]
+  },
+  "reasons": {
+    "ai_training_gig": 28,
+    "other_occupation": 36
+  },
+  "by_family": {
+    "IT & systems": {
+      "postings": 124,
+      "tech": 49,
+      "not_tech": 59,
+      "unclear": 16,
+      "not_tech_share": 0.4758,
+      "not_tech_interval": [
+        0.39,
+        0.5631
+      ]
+    },
+    "Software": {
+      "postings": 93,
+      "tech": 85,
+      "not_tech": 4,
+      "unclear": 4,
+      "not_tech_share": 0.043,
+      "not_tech_interval": [
+        0.0169,
+        0.1054
+      ]
+    },
+    "Data": {
+      "postings": 37,
+      "tech": 34,
+      "not_tech": 1,
+      "unclear": 2,
+      "not_tech_share": 0.027,
+      "not_tech_interval": [
+        0.0048,
+        0.1382
+      ]
+    },
+    "Networks & support": {
+      "postings": 18,
+      "tech": 15,
+      "not_tech": 0,
+      "unclear": 3,
+      "not_tech_share": 0.0,
+      "not_tech_interval": [
+        0.0,
+        0.1759
+      ]
+    },
+    "Web": {
+      "postings": 15,
+      "tech": 14,
+      "not_tech": 0,
+      "unclear": 1,
+      "not_tech_share": 0.0,
+      "not_tech_interval": [
+        0.0,
+        0.2039
+      ]
+    },
+    "Security": {
+      "postings": 13,
+      "tech": 13,
+      "not_tech": 0,
+      "unclear": 0,
+      "not_tech_share": 0.0,
+      "not_tech_interval": [
+        0.0,
+        0.2281
+      ]
+    }
+  },
+  "by_noc": {
+    "21222": {
+      "postings": 112,
+      "tech": 38,
+      "not_tech": 59,
+      "unclear": 15,
+      "not_tech_share": 0.5268,
+      "not_tech_interval": [
+        0.435,
+        0.6168
+      ]
+    },
+    "21232": {
+      "postings": 66,
+      "tech": 62,
+      "not_tech": 3,
+      "unclear": 1,
+      "not_tech_share": 0.0455,
+      "not_tech_interval": [
+        0.0156,
+        0.1253
+      ]
+    },
+    "21211": {
+      "postings": 26,
+      "tech": 25,
+      "not_tech": 1,
+      "unclear": 0,
+      "not_tech_share": 0.0385,
+      "not_tech_interval": [
+        0.0068,
+        0.1889
+      ]
+    },
+    "21231": {
+      "postings": 24,
+      "tech": 20,
+      "not_tech": 1,
+      "unclear": 3,
+      "not_tech_share": 0.0417,
+      "not_tech_interval": [
+        0.0074,
+        0.2024
+      ]
+    },
+    "21234": {
+      "postings": 15,
+      "tech": 14,
+      "not_tech": 0,
+      "unclear": 1,
+      "not_tech_share": 0.0,
+      "not_tech_interval": [
+        0.0,
+        0.2039
+      ]
+    },
+    "21220": {
+      "postings": 13,
+      "tech": 13,
+      "not_tech": 0,
+      "unclear": 0,
+      "not_tech_share": 0.0,
+      "not_tech_interval": [
+        0.0,
+        0.2281
+      ]
+    },
+    "21221": {
+      "postings": 12,
+      "tech": 11,
+      "not_tech": 0,
+      "unclear": 1,
+      "not_tech_share": 0.0,
+      "not_tech_interval": [
+        0.0,
+        0.2425
+      ]
+    },
+    "21223": {
+      "postings": 8,
+      "tech": 6,
+      "not_tech": 0,
+      "unclear": 2,
+      "not_tech_share": 0.0,
+      "not_tech_interval": [
+        0.0,
+        0.3244
+      ]
+    },
+    "21311": {
+      "postings": 8,
+      "tech": 5,
+      "not_tech": 0,
+      "unclear": 3,
+      "not_tech_share": 0.0,
+      "not_tech_interval": [
+        0.0,
+        0.3244
+      ]
+    },
+    "22220": {
+      "postings": 8,
+      "tech": 8,
+      "not_tech": 0,
+      "unclear": 0,
+      "not_tech_share": 0.0,
+      "not_tech_interval": [
+        0.0,
+        0.3244
+      ]
+    },
+    "21210": {
+      "postings": 3,
+      "tech": 3,
+      "not_tech": 0,
+      "unclear": 0,
+      "not_tech_share": 0.0,
+      "not_tech_interval": [
+        0.0,
+        0.5615
+      ]
+    },
+    "21230": {
+      "postings": 2,
+      "tech": 2,
+      "not_tech": 0,
+      "unclear": 0,
+      "not_tech_share": 0.0,
+      "not_tech_interval": [
+        0.0,
+        0.6576
+      ]
+    },
+    "22221": {
+      "postings": 2,
+      "tech": 2,
+      "not_tech": 0,
+      "unclear": 0,
+      "not_tech_share": 0.0,
+      "not_tech_interval": [
+        0.0,
+        0.6576
+      ]
+    },
+    "22222": {
+      "postings": 1,
+      "tech": 1,
+      "not_tech": 0,
+      "unclear": 0,
+      "not_tech_share": 0.0,
+      "not_tech_interval": [
+        0.0,
+        0.7935
+      ]
+    }
+  }
+}
