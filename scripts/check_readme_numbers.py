@@ -32,6 +32,7 @@ NOT_IN_REPORT = {
     "$101": "daily rate of Ontario contract requisitions seen in the raw data (limitations)",
     "$62,000": "annual equivalent of the $30.00 hourly template example (notebook)",
     "$145,000": "annual equivalent of the $69.74 hourly template example (notebook)",
+    "$100": "hourly pay written in an example job title (title audit finding)",
 }
 
 NUMBER = re.compile(r"\$\d{1,3}(?:,\d{3})+|\$\d+(?:\.\d+)?|\b\d+(?:\.\d+)?%|\b\d{1,3}(?:,\d{3})+\b")

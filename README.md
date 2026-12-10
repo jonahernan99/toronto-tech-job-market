@@ -82,7 +82,8 @@ tables are in [`reports/summary.md`](reports/summary.md).
 
 3. **The most advertised Toronto roles** are information systems specialists
    (1,750 postings), software developers (1,171), software engineers (696) and
-   data scientists (477).
+   data scientists (477). The first is inflated: about half of its job board
+   postings are not tech jobs (finding 12).
 4. **Toronto's share dropped in the second half of the period,** from 50–59%
    between December and May to 35–46% between June and November (35% in
    November, the lowest month). One year of data cannot tell a seasonal
@@ -145,6 +146,21 @@ tables are in [`reports/summary.md`](reports/summary.md).
     postings without template ranges).
 
     ![Median salary by level word in Toronto tech titles, all postings vs. without template ranges](reports/figures/title_levels.png)
+12. **About one in five job board "tech" postings is not a tech job.** Job
+    Bank, not the employer, codes the occupation of postings copied from job
+    boards. In a random sample of 300 Toronto ones, labelled by hand from the
+    employer's title ([`audit/`](audit/README.md)), 64 are other occupations:
+    21% (95% interval 17% to 26%), a lower bound since 26 more titles are
+    unclear. They are talent acquisition, payroll and customer service
+    specialists, a mobile security guard, and 28 remote ads recruiting experts
+    to write or rate AI training data ("Cosmology Specialist - Fully Remote |
+    Upto $100 hr"). 59 of the 64 are coded information systems specialists,
+    where 53% of sampled postings are not tech jobs (44% to 62%), or roughly
+    718 to 1,018 of the code's 1,651 Toronto job board postings. Every other
+    code is nearly clean (3% of 188 sampled postings). Counts suffer more than
+    salaries: the AI gigs' hourly rates annualize to $135,200 and the other
+    occupations pay $65,300, so in the sample the IT & systems postings that
+    are tech jobs have a median of $97,200 against $92,600 for the rest.
 
 These figures describe Job Bank, not the whole market (see
 [Limitations](#limitations)). Salary ranges for some occupations are narrow,
@@ -266,6 +282,12 @@ Real government data is messy. The pipeline deals with:
   between $12 and $15 an hour. Excluding them raised the Toronto IT & systems
   median from $94,800 to $96,900 and the software developers' median from
   $111,200 to $120,000.
+- **Occupation codes that do not fit the title:** measured, not corrected.
+  A hand-labelled sample of 300 Toronto job board postings
+  ([`audit/`](audit/README.md)) finds 21% that are not tech jobs, almost all
+  coded 21222. The labels cover a sample, so the other postings cannot be
+  removed one by one; the report shows the share with its interval and the
+  range of postings it implies (`jobmarket audit-sample`, `audit-summary`).
 
 ## Limitations
 
@@ -311,6 +333,7 @@ Real government data is messy. The pipeline deals with:
 - [x] Comparison with Canada's other tech hubs
 - [x] Industries of direct postings, schedule and permanence
 - [x] Salary by level word in employer titles, with and without template ranges
+- [x] Hand-labelled audit of occupation codes against employer titles
 
 ## Development
 
