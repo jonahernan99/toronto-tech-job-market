@@ -132,3 +132,58 @@ def test_cli_draws_a_sample_and_summarizes_labels(titled_month, tmp_path, capsys
     assert main(["audit-sample", "--db", str(tmp_path / "none.duckdb"), "--out", "x"]) == (
         EXIT_ERROR
     )
+
+
+def _label_sample(con, tmp_path, labels):
+    """Draw the whole sample and label it in title order."""
+    rows = sorted(audit.draw_sample(con, 10), key=lambda r: r["title"])
+    path = tmp_path / "labelled.csv"
+    audit.write_sample(rows, path)
+    with path.open(encoding="utf-8", newline="") as handle:
+        drawn = list(csv.DictReader(handle))
+    for posting in drawn:
+        posting["label"], posting["reason"] = labels[posting["title"]]
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=audit.SAMPLE_COLUMNS)
+        writer.writeheader()
+        writer.writerows(drawn)
+    return path
+
+
+LABELS = {
+    "Backend Developer": ("tech", ""),
+    "Mobile Security Guard": ("not_tech", "other_occupation"),
+    "Payroll Specialist": ("not_tech", "other_occupation"),
+    "Senior Data Engineer": ("tech", ""),
+}
+
+
+def test_report_tables_estimate_counts_and_compare_salaries(titled_month, tmp_path):
+    con = build_database([titled_month])
+    labels = audit.read_labels(_label_sample(con, tmp_path, LABELS))
+    shares, salaries = audit.report_tables(con, labels)
+    by_group = {row[0]: row for row in shares.rows}
+    assert list(by_group)[0] == "All tech codes"
+    assert by_group["All tech codes"][1:6] == (4, 4, 2, 0, 50.0)
+    low, high = audit.wilson(2, 4)
+    assert by_group["All tech codes"][8:] == (round(4 * low), round(4 * high))
+    assert by_group["NOC 21222"][1:4] == (1, 1, 1)
+    assert by_group["Other codes"][1:4] == (3, 3, 1)
+    medians = {(row[0], row[1]): row[4] for row in salaries.rows}
+    # Every synthetic posting pays $30 an hour for 37.5 hours a week.
+    assert medians[("All sampled", "tech")] == 58_500
+    assert medians[("All sampled", "not_tech: other occupation")] == 58_500
+    assert ("IT & systems", "not_tech") in medians
+
+
+def test_report_includes_the_audit_when_the_labels_exist(titled_month, tmp_path):
+    db = tmp_path / "jobs.duckdb"
+    con = build_database([titled_month], db)
+    labels = _label_sample(con, tmp_path, LABELS)
+    con.close()
+    out = tmp_path / "report.md"
+    args = ["report", "--db", str(db), "--out", str(out), "--no-charts"]
+    assert main([*args, "--audit", str(labels)]) == EXIT_OK
+    assert "## Title audit: sampled Toronto job board tech postings" in out.read_text("utf-8")
+    assert main([*args, "--audit", str(tmp_path / "missing.csv")]) == EXIT_OK
+    assert "Title audit" not in out.read_text("utf-8")

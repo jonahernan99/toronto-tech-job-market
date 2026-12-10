@@ -177,3 +177,141 @@ def summarize(rows: Sequence[Labelled]) -> dict:
         "by_family": grouped(lambda row: row.family),
         "by_noc": grouped(lambda row: row.noc_code),
     }
+
+
+#: The code where the audit finds most errors, shown on its own in the report.
+WORST_CODE = "21222"
+
+POPULATION_SQL = """
+with toronto as (
+    select *
+    from postings
+    where is_tech and is_toronto and original_title is not null
+    qualify row_number() over (partition by posting_key order by posting_id) = 1
+)
+select occupation_family, noc_code = ? as is_worst, count(*)
+from toronto
+group by all
+"""
+
+SALARY_SQL = """
+with toronto as (
+    select *
+    from postings
+    where is_tech and is_toronto and original_title is not null
+    qualify row_number() over (partition by posting_key order by posting_id) = 1
+),
+labelled as (
+    select t.*, a.label, a.reason
+    from toronto as t
+    join title_audit as a using (posting_key)
+),
+grouped as (
+    select 'All sampled' as sample, 1 as sample_order, * from labelled
+    union all
+    select 'IT & systems', 2, * from labelled where occupation_family = 'IT & systems'
+),
+kinds as (
+    select sample, sample_order, label, 'all' as kind, annual_salary, salary_is_plausible
+    from grouped
+    union all
+    select sample, sample_order, label, reason, annual_salary, salary_is_plausible
+    from grouped
+    where label = 'not_tech'
+)
+select
+    sample,
+    case
+        when kind = 'all' then label
+        else label || ': ' || replace(kind, '_', ' ')
+    end as label,
+    count(*) as postings,
+    count(*) filter (where salary_is_plausible) as with_salary,
+    round(median(annual_salary) filter (where salary_is_plausible), -2) as median_salary
+from kinds
+group by sample, sample_order, label, kind
+order by sample_order, label, kind
+"""
+
+
+def report_tables(con: duckdb.DuckDBPyConnection, rows: Sequence[Labelled]) -> list:
+    """The audit as two report tables: shares with population estimates, and salaries."""
+    from jobmarket.analysis import Table
+
+    population: Counter[str] = Counter()
+    for family, is_worst, count in con.execute(POPULATION_SQL, [WORST_CODE]).fetchall():
+        population["All tech codes"] += count
+        population[family] += count
+        population[f"NOC {WORST_CODE}" if is_worst else "Other codes"] += count
+
+    groups: dict[str, list[Labelled]] = {"All tech codes": list(rows)}
+    for family in sorted({r.family for r in rows}, key=lambda f: -sum(r.family == f for r in rows)):
+        groups[family] = [r for r in rows if r.family == family]
+    groups[f"NOC {WORST_CODE}"] = [r for r in rows if r.noc_code == WORST_CODE]
+    groups["Other codes"] = [r for r in rows if r.noc_code != WORST_CODE]
+
+    share_rows = []
+    for name, members in groups.items():
+        share = _share(members)
+        low, high = share["not_tech_interval"]
+        size = population[name]
+        share_rows.append(
+            (
+                name,
+                size,
+                share["postings"],
+                share["not_tech"],
+                share["unclear"],
+                round(100 * share["not_tech_share"], 1) if members else None,
+                round(100 * low, 1),
+                round(100 * high, 1),
+                round(size * low),
+                round(size * high),
+            )
+        )
+    shares = Table(
+        name="17_title_audit",
+        title="Title audit: sampled Toronto job board tech postings that are not tech jobs",
+        notes=(
+            "A hash-ordered random sample of Toronto Region tech postings with an employer "
+            "title, labelled by hand (audit/README.md). Not tech: another occupation or an AI "
+            "training gig. Unclear titles count as postings but not as errors, so the share is "
+            "a lower bound. Intervals are 95% Wilson intervals; the estimated range applies "
+            "them to all job board postings of the group, one row per posting."
+        ),
+        columns=(
+            "group",
+            "job_board_postings",
+            "sampled",
+            "not_tech",
+            "unclear",
+            "not_tech_pct",
+            "interval_low_pct",
+            "interval_high_pct",
+            "estimated_not_tech_low",
+            "estimated_not_tech_high",
+        ),
+        rows=share_rows,
+    )
+
+    con.execute(
+        "create or replace temp table title_audit "
+        "(posting_key varchar, label varchar, reason varchar)"
+    )
+    con.executemany(
+        "insert into title_audit values (?, ?, ?)",
+        [(r.posting_key, r.label, r.reason) for r in rows],
+    )
+    relation = con.sql(SALARY_SQL)
+    salaries = Table(
+        name="18_title_audit_salaries",
+        title="Title audit: median salary of the sampled postings by label (CAD)",
+        notes=(
+            "Plausible salaries of the sampled postings, as annual figures; hourly rates are "
+            "annualized at the stated hours or 40 a week, which overstates part-time gigs. "
+            "Medians rounded to the nearest $100."
+        ),
+        columns=tuple(relation.columns),
+        rows=relation.fetchall(),
+    )
+    return [shares, salaries]

@@ -97,3 +97,11 @@ def month_files(tmp_path):
     )
     november = write_month(tmp_path / "2025-11.csv", [row("9", noc="21200")], newer=False)
     return [november, october]
+
+
+@pytest.fixture(autouse=True)
+def no_default_audit(tmp_path, monkeypatch):
+    """Keep the repository's labelled audit out of reports built from synthetic data."""
+    from jobmarket import cli
+
+    monkeypatch.setattr(cli, "DEFAULT_AUDIT", tmp_path / "no-audit.csv")

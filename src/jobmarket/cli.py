@@ -19,6 +19,7 @@ from jobmarket.report import render_report
 
 EXIT_OK = 0
 EXIT_ERROR = 2
+DEFAULT_AUDIT = Path("audit/title_audit.csv")
 
 
 def _positive_int(value: str) -> int:
@@ -55,6 +56,12 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--db", type=Path, default=Path("data/jobmarket.duckdb"), help="Database")
     report.add_argument("--out", type=Path, default=Path("reports/summary.md"), help="Report file")
     report.add_argument("--no-charts", action="store_true", help="Skip the PNG charts")
+    report.add_argument(
+        "--audit",
+        type=Path,
+        default=DEFAULT_AUDIT,
+        help=f"Labelled title audit added to the report if it exists (default: {DEFAULT_AUDIT})",
+    )
 
     export = commands.add_parser("export", help="Write one CSV row per tech posting")
     export.add_argument("--db", type=Path, default=Path("data/jobmarket.duckdb"), help="Database")
@@ -137,6 +144,8 @@ def _run_report(args: argparse.Namespace) -> int:
     try:
         apply_staging(con)
         tables = run_analysis(con)
+        if args.audit is not None and args.audit.exists():
+            tables += audit.report_tables(con, audit.read_labels(args.audit))
     finally:
         con.close()
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -176,7 +185,12 @@ def _run_refresh(args: argparse.Namespace) -> int:
     steps = [
         (_run_download, argparse.Namespace(last=args.last, dest=args.raw, overwrite=False)),
         (_run_build, argparse.Namespace(raw=args.raw, db=args.db, last=args.last)),
-        (_run_report, argparse.Namespace(db=args.db, out=args.report, no_charts=args.no_charts)),
+        (
+            _run_report,
+            argparse.Namespace(
+                db=args.db, out=args.report, no_charts=args.no_charts, audit=DEFAULT_AUDIT
+            ),
+        ),
         (_run_export, argparse.Namespace(db=args.db, out=args.extract)),
     ]
     for step, step_args in steps:

@@ -1,6 +1,6 @@
 # Toronto Tech Job Market: SQL Analysis Report
 
-Generated on 2026-12-08 by `jobmarket report` from the queries in [`src/jobmarket/sql/analysis`](../src/jobmarket/sql/analysis). Salaries are in CAD.
+Generated on 2026-12-10 by `jobmarket report` from the queries in [`src/jobmarket/sql/analysis`](../src/jobmarket/sql/analysis). Salaries are in CAD.
 
 ## Overview
 
@@ -238,6 +238,39 @@ _A data quality check. Almost every tech posting covers one to three of Canada's
 | 2026-07 | 1 | 65 | 287 | 1,225 | 23.4% |
 | 2026-10 | 3 | 43 | 226 | 1,205 | 18.8% |
 | 2026-11 | 14 | 74 | 10,014 | 10,941 | 91.5% |
+
+## Title audit: sampled Toronto job board tech postings that are not tech jobs
+
+_A hash-ordered random sample of Toronto Region tech postings with an employer title, labelled by hand (audit/README.md). Not tech: another occupation or an AI training gig. Unclear titles count as postings but not as errors, so the share is a lower bound. Intervals are 95% Wilson intervals; the estimated range applies them to all job board postings of the group, one row per posting._
+
+| Group | Job board postings | Sampled | Not tech | Unclear | Not tech % | Interval low % | Interval high % | Estimated not tech low | Estimated not tech high |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| All tech codes | 4,742 | 300 | 64 | 26 | 21.3% | 17.1% | 26.3% | 810 | 1,248 |
+| IT & systems | 1,894 | 124 | 59 | 16 | 47.6% | 39.0% | 56.3% | 739 | 1,067 |
+| Software | 1,588 | 93 | 4 | 4 | 4.3% | 1.7% | 10.5% | 27 | 167 |
+| Data | 542 | 37 | 1 | 2 | 2.7% | 0.5% | 13.8% | 3 | 75 |
+| Networks & support | 256 | 18 | 0 | 3 | 0.0% | 0.0% | 17.6% | 0 | 45 |
+| Web | 223 | 15 | 0 | 1 | 0.0% | 0.0% | 20.4% | 0 | 45 |
+| Security | 239 | 13 | 0 | 0 | 0.0% | 0.0% | 22.8% | 0 | 55 |
+| NOC 21222 | 1,651 | 112 | 59 | 15 | 52.7% | 43.5% | 61.7% | 718 | 1,018 |
+| Other codes | 3,091 | 188 | 5 | 11 | 2.7% | 1.1% | 6.1% | 35 | 188 |
+
+## Title audit: median salary of the sampled postings by label (CAD)
+
+_Plausible salaries of the sampled postings, as annual figures; hourly rates are annualized at the stated hours or 40 a week, which overstates part-time gigs. Medians rounded to the nearest $100._
+
+| Sample | Label | Postings | With salary | Median salary |
+| --- | --- | ---: | ---: | ---: |
+| All sampled | not_tech | 64 | 62 | 88,900 |
+| All sampled | not_tech: ai training gig | 28 | 28 | 135,200 |
+| All sampled | not_tech: other occupation | 36 | 34 | 65,300 |
+| All sampled | tech | 210 | 193 | 104,300 |
+| All sampled | unclear | 26 | 25 | 83,200 |
+| IT & systems | not_tech | 59 | 57 | 92,600 |
+| IT & systems | not_tech: ai training gig | 27 | 27 | 135,200 |
+| IT & systems | not_tech: other occupation | 32 | 30 | 67,800 |
+| IT & systems | tech | 49 | 44 | 97,200 |
+| IT & systems | unclear | 16 | 15 | 79,800 |
 
 ---
 
