@@ -45,6 +45,23 @@ whatever the field. Every other code is nearly clean: 5 errors in the other
 Of the 64, 28 are AI training gigs and 36 other occupations (human resources,
 payroll, customer service, sales, security guards).
 
+## A check on the title specialty rules
+
+The specialty table of the report gives each job board title one specialty
+from word rules ([`specialties.py`](../src/jobmarket/specialties.py)). These
+labels are its only check (`audit-summary` prints it, `summary.json` keeps it
+under `title_rules`):
+
+| Rule result | Sampled postings | Not tech | Tech | Unclear |
+|---|---:|---:|---:|---:|
+| Names a tech specialty | 206 | 5 (2.4%) | 190 | 11 |
+| Names no specialty | 66 | 31 (47%) | 20 | 15 |
+| AI training gig | 28 | 28 | 0 | 0 |
+
+The gig rule finds all 28 labelled gigs and flags nothing else. The rules were
+written after these titles were labelled and with them in view, so the
+agreement is optimistic: a fresh sample would measure it fairly.
+
 ## Limits
 
 - One person labelled the titles, with no second rater, so the label error
