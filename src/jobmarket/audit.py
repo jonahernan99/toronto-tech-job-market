@@ -310,7 +310,7 @@ def report_tables(con: duckdb.DuckDBPyConnection, rows: Sequence[Labelled]) -> l
             )
         )
     shares = Table(
-        name="17_title_audit",
+        name="19_title_audit",
         title="Title audit: sampled Toronto job board tech postings that are not tech jobs",
         notes=(
             "A hash-ordered random sample of Toronto Region tech postings with an employer "
@@ -344,7 +344,7 @@ def report_tables(con: duckdb.DuckDBPyConnection, rows: Sequence[Labelled]) -> l
     )
     relation = con.sql(SALARY_SQL)
     salaries = Table(
-        name="18_title_audit_salaries",
+        name="20_title_audit_salaries",
         title="Title audit: median salary of the sampled postings by label (CAD)",
         notes=(
             "Plausible salaries of the sampled postings, as annual figures; hourly rates are "

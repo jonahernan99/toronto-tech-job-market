@@ -32,7 +32,7 @@ def as_dicts(table):
 
 def test_every_query_has_a_title_and_notes():
     queries = load_queries()
-    assert [q.name[:2] for q in queries] == [f"{i:02d}" for i in range(1, 17)]
+    assert [q.name[:2] for q in queries] == [f"{i:02d}" for i in range(1, 19)]
     for query in queries:
         assert query.title and query.title != query.name
         assert query.notes
@@ -83,7 +83,7 @@ def test_salary_quality_counts_implausible_rows(con):
 
 def test_all_queries_run_on_the_fixture(month_files):
     tables = run_analysis(build_database(month_files))
-    assert len(tables) == 16
+    assert len(tables) == 18
     assert all(table.columns for table in tables)
 
 
@@ -319,3 +319,81 @@ def test_wide_postings_flag_ads_listed_in_many_regions(tmp_path):
         "tech_rows": 15,
         "wide_share_of_rows_pct": 80.0,
     }
+
+
+def test_specialties_compare_toronto_with_the_rest_of_canada(tmp_path):
+    def ad(posting_id, original, region="Toronto Region", per="Year", low="100000", high=None):
+        return row(
+            posting_id,
+            per=per,
+            low=low,
+            high=high or low,
+            external="1",
+            region=region,
+            title=f"title {posting_id}",
+            original_title=original,
+        )
+
+    rows = [
+        ad("d1", "Senior Data Engineer", low="130000"),
+        ad("d2", "Data Analyst", low="90000"),
+        ad("d3", "Data Analyst", per="Month", low="10000"),
+        ad("m1", "Machine Learning Engineer", low="150000"),
+        ad("g1", "Physics Specialist - Fully Remote | Upto $60 hr", per="Hour", low="60"),
+        ad("n1", "Specialist", low="70000"),
+        ad("o1", "Data Engineer", region="Ottawa Region"),
+        ad("o2", "IT Support Specialist", region="Ottawa Region"),
+        row("x1"),  # direct posting: no employer title, left out
+    ]
+    tables = by_name(run_analysis(build_database([write_month(tmp_path / "2026-10.csv", rows)])))
+    found = {r["specialty"]: r for r in as_dicts(tables["17_specialties"])}
+
+    # Named specialties by Toronto count, then gigs and titles naming none last.
+    assert list(found) == [
+        "Data",
+        "AI and machine learning",
+        "IT support and networks",
+        "No specialty word",
+        "AI training gig",
+    ]
+    data = found["Data"]
+    assert (data["toronto_postings"], data["toronto_pct"], data["rest_pct"]) == (3, 50.0, 50.0)
+    assert (data["toronto_salaries"], data["at_10k_month_pct"]) == (3, 33.3)
+    assert (data["toronto_q1"], data["toronto_median"], data["toronto_q3"]) == (
+        105000,
+        120000,
+        125000,
+    )
+    assert found["IT support and networks"]["toronto_postings"] == 0
+    assert found["AI training gig"]["toronto_median"] == 117000  # $60 x 37.5 h x 52
+
+
+def test_ai_titles_and_gigs_by_month(tmp_path):
+    def ad(posting_id, original):
+        return row(posting_id, external="1", title=f"t {posting_id}", original_title=original)
+
+    october = [ad("1", "AI Engineer"), ad("2", "Java Developer"), ad("3", "Java Developer")]
+    november = [ad("4", "Legal Expert - Sanctions Specialist"), ad("5", "Java Developer")]
+    files = [
+        write_month(tmp_path / "2026-10.csv", october),
+        write_month(tmp_path / "2026-11.csv", november),
+    ]
+    months = as_dicts(by_name(run_analysis(build_database(files)))["18_ai_by_month"])
+    assert months == [
+        {
+            "month": "2026-10",
+            "titled_postings": 3,
+            "ai_ml_postings": 1,
+            "ai_ml_pct": 33.3,
+            "gig_postings": 0,
+            "gig_pct": 0.0,
+        },
+        {
+            "month": "2026-11",
+            "titled_postings": 2,
+            "ai_ml_postings": 0,
+            "ai_ml_pct": 0.0,
+            "gig_postings": 1,
+            "gig_pct": 50.0,
+        },
+    ]
