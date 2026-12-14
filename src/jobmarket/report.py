@@ -30,8 +30,15 @@ def _cell(value: object, column: str) -> str:
     return str(value).replace("|", "\\|")
 
 
+#: Column-name words written in capitals in table headers.
+ACRONYMS = {"ai": "AI", "ml": "ML", "noc": "NOC", "q1": "Q1", "q3": "Q3"}
+
+
 def _header(column: str) -> str:
-    return column.replace("_pct", " %").replace("_", " ").capitalize()
+    """``toronto_pct`` -> ``Toronto %``, keeping acronyms: ``ai_ml_pct`` -> ``AI/ML %``."""
+    words = [ACRONYMS.get(word, word) for word in column.replace("_pct", "_%").split("_")]
+    text = " ".join(words).replace("AI ML", "AI/ML")
+    return text[:1].upper() + text[1:]
 
 
 def render_table(table: Table, figure: str | None = None) -> str:

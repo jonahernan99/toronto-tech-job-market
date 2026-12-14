@@ -245,7 +245,7 @@ _Job board postings only, the ones that keep the employer's title. Each title ge
 
 ![Specialty named in employer titles, Toronto Region vs. rest of Canada tech postings (CAD)](figures/specialties.png)
 
-| Specialty | Toronto postings | Toronto % | Rest % | Toronto salaries | At 10k month % | Toronto q1 | Toronto median | Toronto q3 |
+| Specialty | Toronto postings | Toronto % | Rest % | Toronto salaries | At 10k month % | Toronto Q1 | Toronto median | Toronto Q3 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | General software and engineering | 644 | 13.8% | 13.8% | 302 | 16.2% | 92,500 | 120,000 | 145,600 |
 | Data | 493 | 10.6% | 8.3% | 201 | 28.9% | 95,300 | 120,000 | 135,000 |
@@ -266,7 +266,7 @@ _Job board postings only, the ones that keep the employer's title. Each title ge
 
 _Job board tech postings with the employer's title, per monthly file, and how many name AI or machine learning (an AI engineer, a machine learning scientist) or are AI training gigs (remote experts paid by the hour to write or rate training data for AI models). See the specialty table for the rules._
 
-| Month | Titled postings | Ai ml postings | Ai ml % | Gig postings | Gig % |
+| Month | Titled postings | AI/ML postings | AI/ML % | Gig postings | Gig % |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 2025-12 | 627 | 41 | 6.5% | 0 | 0.0% |
 | 2026-01 | 851 | 41 | 4.8% | 2 | 0.2% |

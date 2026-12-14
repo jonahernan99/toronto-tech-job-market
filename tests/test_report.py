@@ -48,3 +48,15 @@ def test_report_command_writes_markdown(month_files, tmp_path, capsys):
 def test_report_without_database_is_an_error(tmp_path, capsys):
     assert main(["report", "--db", str(tmp_path / "missing.duckdb")]) == EXIT_ERROR
     assert "run `jobmarket build` first" in capsys.readouterr().err
+
+
+def test_headers_keep_acronyms():
+    table = Table(
+        "18_ai_by_month",
+        "AI",
+        "",
+        ("month", "noc_code", "ai_ml_postings", "ai_ml_pct", "toronto_q1", "toronto_pct"),
+        [("2026-10", "21232", 1, 10.0, 90000, 50.0)],
+    )
+    header = render_table(table).splitlines()[2]
+    assert header == "| Month | NOC code | AI/ML postings | AI/ML % | Toronto Q1 | Toronto % |"
