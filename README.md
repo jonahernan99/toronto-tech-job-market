@@ -16,7 +16,7 @@ month to month.
 > Vancouver, Montréal or Ottawa, by occupation family, source and period.
 >
 > **Not technical?** Start with
-> [`notebooks/findings.ipynb`](notebooks/findings.ipynb): seven questions a job
+> [`notebooks/findings.ipynb`](notebooks/findings.ipynb): nine questions a job
 > seeker would ask, answered in plain words with charts.
 
 ## Interactive dashboard
