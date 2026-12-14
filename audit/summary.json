@@ -237,5 +237,49 @@
         0.7935
       ]
     }
+  },
+  "title_rules": {
+    "ai_training_gig": {
+      "labelled": 28,
+      "flagged": 28,
+      "both": 28,
+      "missed": [],
+      "flagged_not_labelled": []
+    },
+    "by_rule": {
+      "Tech specialty named": {
+        "postings": 206,
+        "tech": 190,
+        "not_tech": 5,
+        "unclear": 11,
+        "not_tech_share": 0.0243,
+        "not_tech_interval": [
+          0.0104,
+          0.0556
+        ]
+      },
+      "No specialty word": {
+        "postings": 66,
+        "tech": 20,
+        "not_tech": 31,
+        "unclear": 15,
+        "not_tech_share": 0.4697,
+        "not_tech_interval": [
+          0.3543,
+          0.5884
+        ]
+      },
+      "AI training gig": {
+        "postings": 28,
+        "tech": 0,
+        "not_tech": 28,
+        "unclear": 0,
+        "not_tech_share": 1.0,
+        "not_tech_interval": [
+          0.8794,
+          1.0
+        ]
+      }
+    }
   }
 }

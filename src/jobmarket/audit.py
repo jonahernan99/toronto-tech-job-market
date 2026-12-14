@@ -25,6 +25,12 @@ Labels:
 
 Shares come with Wilson score intervals, which stay inside 0 to 1 and behave
 well for small counts.
+
+The labels also check the title specialty rules (``jobmarket.specialties``):
+how many hand-labelled AI training gigs the gig rule finds, and how often a
+title that names a tech specialty, or none, is a tech job. The rules were
+written after this sample was labelled, with its titles in view, so their
+agreement here is an optimistic estimate.
 """
 
 from __future__ import annotations
@@ -37,6 +43,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import duckdb
+
+from jobmarket.specialties import AI_TRAINING_GIG, NO_SPECIALTY, classify
 
 LABELS = ("tech", "not_tech", "unclear")
 REASONS = ("ai_training_gig", "other_occupation")
@@ -176,6 +184,38 @@ def summarize(rows: Sequence[Labelled]) -> dict:
         "reasons": {reason: reasons[reason] for reason in REASONS},
         "by_family": grouped(lambda row: row.family),
         "by_noc": grouped(lambda row: row.noc_code),
+        "title_rules": title_rules(rows),
+    }
+
+
+#: How ``title_rules`` groups the specialties ``classify`` gives.
+RULE_GROUPS = ("Tech specialty named", NO_SPECIALTY, AI_TRAINING_GIG)
+
+
+def _rule_group(title: str) -> str:
+    specialty = classify(title)
+    return specialty if specialty in (NO_SPECIALTY, AI_TRAINING_GIG) else RULE_GROUPS[0]
+
+
+def title_rules(rows: Sequence[Labelled]) -> dict:
+    """Agreement of the title specialty rules with the hand labels."""
+    flagged = {row.posting_key for row in rows if classify(row.title) == AI_TRAINING_GIG}
+    labelled = {row.posting_key for row in rows if row.reason == "ai_training_gig"}
+    by_group = {
+        group: _share([row for row in rows if _rule_group(row.title) == group])
+        for group in RULE_GROUPS
+    }
+    return {
+        "ai_training_gig": {
+            "labelled": len(labelled),
+            "flagged": len(flagged),
+            "both": len(flagged & labelled),
+            "missed": [row.title for row in rows if row.posting_key in labelled - flagged],
+            "flagged_not_labelled": [
+                row.title for row in rows if row.posting_key in flagged - labelled
+            ],
+        },
+        "by_rule": {group: share for group, share in by_group.items() if share["postings"]},
     }
 
 

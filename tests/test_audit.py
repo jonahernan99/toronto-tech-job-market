@@ -49,14 +49,14 @@ def _labelled(tmp_path, rows):
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=audit.SAMPLE_COLUMNS)
         writer.writeheader()
-        for i, (family, noc, label, reason) in enumerate(rows):
+        for i, (family, noc, label, reason, *title) in enumerate(rows):
             writer.writerow(
                 {
                     "posting_key": f"k{i}",
                     "source_month": "2026-10",
                     "noc_code": noc,
                     "occupation_family": family,
-                    "title": f"title {i}",
+                    "title": title[0] if title else f"title {i}",
                     "label": label,
                     "reason": reason,
                 }
@@ -89,6 +89,42 @@ def test_summary_counts_shares_with_intervals(tmp_path):
     assert list(summary["by_family"]) == ["IT & systems", "Software"]
     assert summary["by_family"]["IT & systems"]["not_tech_share"] == pytest.approx(0.6667)
     assert summary["by_noc"]["21232"]["not_tech"] == 0
+
+
+def test_title_rules_are_checked_against_the_labels(tmp_path):
+    rows = [
+        (
+            "IT & systems",
+            "21222",
+            "not_tech",
+            "ai_training_gig",
+            "Cosmology Specialist | Upto $9 hr",
+        ),
+        ("IT & systems", "21222", "not_tech", "ai_training_gig", "Benchmark Consultant"),
+        ("IT & systems", "21222", "tech", "", "Data Annotation Engineer"),
+        ("IT & systems", "21222", "not_tech", "other_occupation", "Payroll Specialist"),
+        ("Software", "21232", "tech", "", "Senior Java Developer"),
+        ("Software", "21232", "unclear", "", "Consultant"),
+    ]
+    rules = audit.summarize(audit.read_labels(_labelled(tmp_path, rows)))["title_rules"]
+    assert rules["ai_training_gig"] == {
+        "labelled": 2,
+        "flagged": 2,
+        "both": 1,
+        "missed": ["Benchmark Consultant"],
+        "flagged_not_labelled": ["Data Annotation Engineer"],
+    }
+    by_rule = rules["by_rule"]
+    assert list(by_rule) == ["Tech specialty named", "No specialty word", "AI training gig"]
+    assert (
+        by_rule["Tech specialty named"]["postings"],
+        by_rule["Tech specialty named"]["tech"],
+    ) == (
+        1,
+        1,
+    )
+    named = by_rule["No specialty word"]
+    assert (named["postings"], named["not_tech"], named["unclear"]) == (3, 2, 1)
 
 
 def test_wilson_interval_matches_the_formula():
@@ -127,6 +163,7 @@ def test_cli_draws_a_sample_and_summarizes_labels(titled_month, tmp_path, capsys
     assert main(["audit-summary", "--labels", str(labels), "--out", str(out)]) == EXIT_OK
     printed = capsys.readouterr().out
     assert "2 of 5 sampled postings are not tech jobs: 40.0% (95% CI 11.8% to 76.9%)" in printed
+    assert "Title rules: the AI training gig rule flags 0 of 1 labelled gigs" in printed
     assert json.loads(out.read_text(encoding="utf-8"))["overall"]["not_tech"] == 2
 
     assert main(["audit-sample", "--db", str(tmp_path / "none.duckdb"), "--out", "x"]) == (

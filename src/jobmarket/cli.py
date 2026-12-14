@@ -234,6 +234,17 @@ def _run_audit_summary(args: argparse.Namespace) -> int:
                 f"  {name:<20} {share['not_tech']:>3}/{share['postings']:<3} not tech "
                 f"({share['not_tech_share']:.0%}, {low:.0%} to {high:.0%})"
             )
+    gigs = summary["title_rules"]["ai_training_gig"]
+    print(
+        f"Title rules: the AI training gig rule flags {gigs['both']} of {gigs['labelled']} "
+        f"labelled gigs and {len(gigs['flagged_not_labelled'])} other postings"
+    )
+    for group, share in summary["title_rules"]["by_rule"].items():
+        low, high = share["not_tech_interval"]
+        print(
+            f"  {group:<20} {share['not_tech']:>3}/{share['postings']:<3} not tech "
+            f"({share['not_tech_share']:.0%}, {low:.0%} to {high:.0%})"
+        )
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
