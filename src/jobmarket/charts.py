@@ -287,10 +287,14 @@ def title_levels(table: Table, path: Path) -> Path:
     )
 
 
-def direct_industries(table: Table, path: Path) -> Path:
+def _paired_shares(rows, labels, *, xlabel, title, subtitle, path):
+    """One row per category: Toronto's share (blue) above the rest of Canada's (orange).
+
+    Rows are drawn top to bottom in the order given, each bar labelled with its percentage.
+    """
     import matplotlib.pyplot as plt
 
-    rows = list(reversed(_rows(table)))  # largest Toronto industry ends up on top
+    rows, labels = list(reversed(rows)), list(reversed(labels))
     positions = range(len(rows))
     height = 0.36
     fig, ax = plt.subplots(figsize=(9, 0.48 * len(rows) + 1.8), facecolor=SURFACE)
@@ -313,18 +317,34 @@ def direct_industries(table: Table, path: Path) -> Path:
             color=INK_SECONDARY,
             fontsize=8,
         )
-    ax.set_yticks(list(positions), [r["industry"] for r in rows], color=INK, fontsize=8)
-    ax.set_xlabel(
-        "Share of direct employer tech postings with an industry (%)", color=MUTED, fontsize=9
-    )
+    ax.set_yticks(list(positions), labels, color=INK, fontsize=8)
+    ax.set_xlabel(xlabel, color=MUTED, fontsize=9)
     ax.set_xlim(0, max(max(r["toronto_pct"] or 0, r["rest_pct"] or 0) for r in rows) * 1.15)
     ax.legend(loc="lower right", frameon=False, fontsize=9, labelcolor=INK_SECONDARY)
-    return _finish(
-        fig,
-        ax,
-        "Who posts tech jobs on Job Bank directly",
-        "Industry (NAICS sector) of direct employer postings; ten largest in Toronto",
-        path,
+    return _finish(fig, ax, title, subtitle, path)
+
+
+def direct_industries(table: Table, path: Path) -> Path:
+    rows = _rows(table)  # largest Toronto industry first
+    return _paired_shares(
+        rows,
+        [r["industry"] for r in rows],
+        xlabel="Share of direct employer tech postings with an industry (%)",
+        title="Who posts tech jobs on Job Bank directly",
+        subtitle="Industry (NAICS sector) of direct employer postings; ten largest in Toronto",
+        path=path,
+    )
+
+
+def specialties(table: Table, path: Path) -> Path:
+    rows = _rows(table)
+    return _paired_shares(
+        rows,
+        [r["specialty"] for r in rows],
+        xlabel="Share of job board tech postings (%)",
+        title="Toronto titles name cloud, AI and QA more often; elsewhere, IT support",
+        subtitle="Specialty named in the employer's title, external job board postings",
+        path=path,
     )
 
 
@@ -337,6 +357,7 @@ CHARTS = {
     "12_tech_hubs": (tech_hubs, "tech_hubs.png"),
     "13_direct_industries": (direct_industries, "direct_industries.png"),
     "15_toronto_salary_by_title_level": (title_levels, "title_levels.png"),
+    "17_specialties": (specialties, "specialties.png"),
 }
 
 

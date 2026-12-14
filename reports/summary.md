@@ -1,6 +1,6 @@
 # Toronto Tech Job Market: SQL Analysis Report
 
-Generated on 2026-12-10 by `jobmarket report` from the queries in [`src/jobmarket/sql/analysis`](../src/jobmarket/sql/analysis). Salaries are in CAD.
+Generated on 2026-12-13 by `jobmarket report` from the queries in [`src/jobmarket/sql/analysis`](../src/jobmarket/sql/analysis). Salaries are in CAD.
 
 ## Overview
 
@@ -238,6 +238,48 @@ _A data quality check. Almost every tech posting covers one to three of Canada's
 | 2026-07 | 1 | 65 | 287 | 1,225 | 23.4% |
 | 2026-10 | 3 | 43 | 226 | 1,205 | 18.8% |
 | 2026-11 | 14 | 74 | 10,014 | 10,941 | 91.5% |
+
+## Specialty named in employer titles, Toronto Region vs. rest of Canada tech postings (CAD)
+
+_Job board postings only, the ones that keep the employer's title. Each title gets one specialty from ordered patterns (jobmarket/specialties.py): AI training gigs and security guards first, then AI and machine learning, security, QA, data, cloud and DevOps, mobile, web, enterprise platforms, embedded, analysis, IT support and general software. A title naming a specialty is a tech job in all but 5 of 206 hand-labelled postings; one naming none is not in 31 of 66. Shares are of each area's job board tech postings. Salaries leave out template ranges (as in the seniority table) and implausible values; one row per posting, rounded to the nearest $100. Many medians land on $120,000: 448 Toronto job board postings, in 11 occupations, give exactly $10,000 a month, the most repeated single salary (the next, $80 an hour, appears 103 times). at_10k_month_pct shows how much of each specialty sits on that value; quartiles show the spread around it. AI training gig salaries are hourly rates annualized like every hourly posting (the weekly hours given, else 40); the gigs are paid by the hour and rarely full time, so they are not yearly earnings._
+
+![Specialty named in employer titles, Toronto Region vs. rest of Canada tech postings (CAD)](figures/specialties.png)
+
+| Specialty | Toronto postings | Toronto % | Rest % | Toronto salaries | At 10k month % | Toronto q1 | Toronto median | Toronto q3 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| General software and engineering | 644 | 13.8% | 13.8% | 302 | 16.2% | 92,500 | 120,000 | 145,600 |
+| Data | 493 | 10.6% | 8.3% | 201 | 28.9% | 95,300 | 120,000 | 135,000 |
+| Web and full stack | 355 | 7.6% | 5.9% | 226 | 20.4% | 85,800 | 120,000 | 147,600 |
+| Cloud and DevOps | 342 | 7.3% | 4.3% | 224 | 48.7% | 120,000 | 120,000 | 120,800 |
+| AI and machine learning | 271 | 5.8% | 2.9% | 119 | 35.3% | 100,000 | 120,000 | 123,500 |
+| QA and testing | 232 | 5.0% | 1.5% | 106 | 33.0% | 96,200 | 120,000 | 141,000 |
+| Enterprise platforms | 206 | 4.4% | 3.1% | 129 | 29.5% | 94,000 | 120,000 | 125,000 |
+| IT support and networks | 206 | 4.4% | 10.2% | 143 | 11.2% | 68,100 | 80,000 | 116,300 |
+| Security | 177 | 3.8% | 4.1% | 91 | 17.6% | 91,400 | 115,000 | 135,200 |
+| Business and systems analysis | 147 | 3.2% | 4.6% | 22 | 27.3% | 92,600 | 119,900 | 120,000 |
+| Mobile | 75 | 1.6% | 1.7% | 39 | 48.7% | 104,200 | 120,000 | 120,000 |
+| Embedded and automation | 42 | 0.9% | 1.5% | 37 | 5.4% | 100,200 | 109,400 | 111,800 |
+| No specialty word | 1,154 | 24.7% | 38.0% | 875 | 0.6% | 53,900 | 72,500 | 105,600 |
+| AI training gig | 322 | 6.9% | 0.1% | 321 | 0.0% | 72,800 | 124,800 | 166,400 |
+
+## AI and machine learning titles and AI training gigs by month, Canada tech postings
+
+_Job board tech postings with the employer's title, per monthly file, and how many name AI or machine learning (an AI engineer, a machine learning scientist) or are AI training gigs (remote experts paid by the hour to write or rate training data for AI models). See the specialty table for the rules._
+
+| Month | Titled postings | Ai ml postings | Ai ml % | Gig postings | Gig % |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2025-12 | 627 | 41 | 6.5% | 0 | 0.0% |
+| 2026-01 | 851 | 41 | 4.8% | 2 | 0.2% |
+| 2026-02 | 858 | 40 | 4.7% | 0 | 0.0% |
+| 2026-03 | 967 | 47 | 4.9% | 24 | 2.5% |
+| 2026-04 | 885 | 54 | 6.1% | 39 | 4.4% |
+| 2026-05 | 639 | 23 | 3.6% | 70 | 11.0% |
+| 2026-06 | 664 | 32 | 4.8% | 49 | 7.4% |
+| 2026-07 | 603 | 24 | 4.0% | 5 | 0.8% |
+| 2026-08 | 629 | 18 | 2.9% | 61 | 9.7% |
+| 2026-09 | 672 | 17 | 2.5% | 46 | 6.8% |
+| 2026-10 | 625 | 21 | 3.4% | 21 | 3.4% |
+| 2026-11 | 553 | 27 | 4.9% | 8 | 1.4% |
 
 ## Title audit: sampled Toronto job board tech postings that are not tech jobs
 

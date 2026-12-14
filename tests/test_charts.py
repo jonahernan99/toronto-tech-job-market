@@ -104,6 +104,17 @@ TABLES = [
             ("Senior", 902, 41.7, 103700.0, 526, 119900.0),
         ],
     ),
+    Table(
+        "17_specialties",
+        "Specialties",
+        "",
+        ("specialty", "toronto_postings", "toronto_pct", "rest_pct", "toronto_median"),
+        [
+            ("Data", 493, 10.6, 8.3, 120000.0),
+            ("No specialty word", 1154, 24.7, 38.0, 72500.0),
+            ("AI training gig", 322, 6.9, 0.1, 124800.0),
+        ],
+    ),
     Table("01_overview", "Overview", "", ("rows",), [(1,)]),  # no chart for this table
 ]
 
