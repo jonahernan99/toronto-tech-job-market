@@ -161,6 +161,25 @@ tables are in [`reports/summary.md`](reports/summary.md).
     salaries: the AI gigs' hourly rates annualize to $135,200 and the other
     occupations pay $65,300, so in the sample the IT & systems postings that
     are tech jobs have a median of $97,200 against $92,600 for the rest.
+13. **Toronto job board titles ask for cloud, AI and QA more often.** The
+    employer's title names a specialty the occupation code does not
+    ([`specialties.py`](src/jobmarket/specialties.py): ordered patterns, one
+    specialty per title). In Toronto, 5.8% of job board tech postings name AI
+    or machine learning against 2.9% in the rest of Canada, 7.3% cloud or
+    DevOps against 4.3%, and 5.0% QA against 1.5%; the rest of Canada names IT
+    support more often (10.2% against 4.4%). AI titles did not grow during the
+    year: between 2.5% and 6.5% of Canada's titled tech postings each month,
+    lowest from August to October. Pay barely separates the specialties: most
+    Toronto medians sit at $120,000, partly because 448 job board postings give
+    exactly $10,000 a month; IT support ($80,000) and titles naming no
+    specialty ($72,500) are the exceptions. The rules agree with the hand
+    labels of the title audit: they flag all 28 AI training gigs, 6.9% of
+    Toronto's titled tech postings and almost none elsewhere, and a title
+    naming a specialty is another occupation in 5 of 206 sampled postings.
+    The rules were written with that sample in view, so this check is
+    optimistic.
+
+   ![Specialty named in employer titles, Toronto Region vs. rest of Canada](reports/figures/specialties.png)
 
 These figures describe Job Bank, not the whole market (see
 [Limitations](#limitations)). Salary ranges for some occupations are narrow,
@@ -288,6 +307,12 @@ Real government data is messy. The pipeline deals with:
   coded 21222. The labels cover a sample, so the other postings cannot be
   removed one by one; the report shows the share with its interval and the
   range of postings it implies (`jobmarket audit-sample`, `audit-summary`).
+- **One salary repeated across occupations:** 448 Toronto job board tech
+  postings, in 11 occupations, give exactly $10,000 a month ($120,000 a year),
+  more than four times as often as the next repeated amount ($80 an hour).
+  Unlike the template ranges it is not tied to one occupation, so it stays in
+  the medians (without it the Toronto tech median moves by about $2,000); the
+  specialty table shows how much of each specialty sits on it.
 
 ## Limitations
 
@@ -334,6 +359,7 @@ Real government data is messy. The pipeline deals with:
 - [x] Industries of direct postings, schedule and permanence
 - [x] Salary by level word in employer titles, with and without template ranges
 - [x] Hand-labelled audit of occupation codes against employer titles
+- [x] Specialty named in employer titles (AI, data, cloud...), checked against the audit
 
 ## Development
 
