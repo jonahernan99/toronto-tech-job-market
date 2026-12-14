@@ -40,6 +40,12 @@
 -- Titles: job_title is a standard title from the NOC index that Job Bank assigns;
 -- original_title is the title the employer wrote. Only postings from external
 -- job boards carry an original title.
+--
+-- title_specialty: the first specialty in jobmarket/specialties.py whose
+-- pattern the lower-cased original title matches, 'No specialty word' when none
+-- does; NULL for postings outside tech occupations or without an original
+-- title. {title_specialty} below is replaced by a CASE expression built from
+-- that list when the view is created.
 
 create or replace view postings as
 with typed as (
@@ -124,7 +130,10 @@ select
     case when a.education is not null then coalesce(ed.rank, 99) end as education_rank,
     case when a.experience is not null then coalesce(ex.short_label, a.experience) end
         as experience_level,
-    case when a.experience is not null then coalesce(ex.rank, 99) end as experience_rank
+    case when a.experience is not null then coalesce(ex.rank, 99) end as experience_rank,
+    case
+        when a.original_title is not null and o.family is not null then {title_specialty}
+    end as title_specialty
 from annualized as a
 left join occupations as o on o.noc_code = a.noc_code
 left join education_levels as ed on ed.label = a.education

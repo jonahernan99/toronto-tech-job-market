@@ -11,6 +11,7 @@ import duckdb
 
 from jobmarket.levels import EDUCATION_LEVELS, EXPERIENCE_LEVELS
 from jobmarket.occupations import TECH_OCCUPATIONS
+from jobmarket.specialties import specialty_sql
 
 #: Raw columns the staging view needs, after collapsing repeated whitespace
 #: (the source spells one of them "Economic  Region", with two spaces).
@@ -117,4 +118,4 @@ def apply_staging(con: duckdb.DuckDBPyConnection) -> None:
     """
     _load_reference_tables(con)
     staging = resources.files("jobmarket").joinpath("sql/staging.sql").read_text("utf-8")
-    con.execute(staging)
+    con.execute(staging.replace("{title_specialty}", specialty_sql("lower(a.original_title)")))
