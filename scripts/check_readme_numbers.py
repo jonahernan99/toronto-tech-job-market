@@ -1,7 +1,7 @@
-"""Check that the figures quoted in the README and the notebook come from the report.
+"""Check that the figures quoted in the README and the notebook come from the reports.
 
 The findings in README.md and the text of notebooks/findings.ipynb are written
-by hand from reports/summary.md, so a refresh with new data can leave them
+by hand from reports/summary.md and reports/history.md, so a refresh with new data can leave them
 stale. Each dollar amount, percentage and large count in the README's "First
 findings" section and in the notebook's markdown cells must match the report:
 
@@ -12,7 +12,8 @@ findings" section and in the notebook's markdown cells must match the report:
   (``about $71,000`` for ``71,100``).
 
 Figures that come from elsewhere are listed in ``NOT_IN_REPORT`` with the
-reason. Usage: ``python scripts/check_readme_numbers.py [README] [REPORT] [NOTEBOOK]``.
+reason. Usage: ``python scripts/check_readme_numbers.py [README] [REPORT] [NOTEBOOK]``;
+by default both reports count.
 """
 
 from __future__ import annotations
@@ -32,6 +33,9 @@ NOT_IN_REPORT = {
     "$145,000": "annual equivalent of the $69.74 hourly template example (notebook)",
     "$100": "hourly pay written in an example job title (title audit finding)",
 }
+
+ROOT = Path(__file__).resolve().parents[1]
+REPORTS = (ROOT / "reports" / "summary.md", ROOT / "reports" / "history.md")
 
 NUMBER = re.compile(r"\$\d{1,3}(?:,\d{3})+|\$\d+(?:\.\d+)?|\b\d+(?:\.\d+)?%|\b\d{1,3}(?:,\d{3})+\b")
 
@@ -92,12 +96,19 @@ def unsupported(readme: str, report: str) -> list[str]:
     return unsupported_in(findings_section(readme), report)
 
 
+def committed_reports() -> str:
+    """The text of both generated reports."""
+    return "\n".join(path.read_text(encoding="utf-8") for path in REPORTS)
+
+
 def main(argv: list[str]) -> int:
-    paths = [Path(p) for p in argv] + [
-        Path(p)
-        for p in ("README.md", "reports/summary.md", "notebooks/findings.ipynb")[len(argv) :]
+    readme_path, report_path, notebook_path = [
+        *map(Path, argv),
+        *(ROOT / "README.md", None, ROOT / "notebooks" / "findings.ipynb")[len(argv) :],
     ]
-    readme, report, notebook = (path.read_text(encoding="utf-8") for path in paths)
+    readme = readme_path.read_text(encoding="utf-8")
+    notebook = notebook_path.read_text(encoding="utf-8")
+    report = report_path.read_text(encoding="utf-8") if report_path else committed_reports()
     failed = False
     for name, text in (
         ("README", findings_section(readme)),
