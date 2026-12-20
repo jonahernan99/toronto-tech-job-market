@@ -1,9 +1,10 @@
+import csv
 import datetime
 
 import pytest
 from conftest import HEADER, row, write_month
 
-from jobmarket.database import build_database
+from jobmarket.database import ID_COLUMN, RawFormat, build_database, detect_format
 
 
 def values(con, sql):
@@ -251,3 +252,52 @@ def test_employer_titles_are_kept_apart_from_standard_titles(tmp_path):
         ("software developer", "Senior Backend Engineer"),
         ("software developer", None),
     ]
+
+
+VANCOUVER = "Lower Mainland–Southwest Region"
+
+
+def write_2024_month(path, rows, encoding):
+    """The June to September 2024 format: commas, ISO dates and no row identifier."""
+    drop = HEADER.index(ID_COLUMN)
+    date = HEADER.index("First Posting Date")
+    with path.open("w", encoding=encoding, newline="") as out:
+        writer = csv.writer(out)
+        writer.writerow([c for i, c in enumerate(HEADER) if i != drop])
+        for values in rows:
+            values = [*values[:date], values[date].replace("/", "-"), *values[date + 1 :]]
+            writer.writerow([v for i, v in enumerate(values) if i != drop])
+    return path
+
+
+@pytest.mark.parametrize(
+    ("encoding", "detected"), [("utf-8-sig", "utf-8-sig"), ("utf-8", "utf-8"), ("cp1252", "cp1252")]
+)
+def test_loads_the_comma_separated_months_of_2024(tmp_path, encoding, detected):
+    quoted = 'developer, "senior"'
+    odd = write_2024_month(
+        tmp_path / "2024-07.csv",
+        [row("x", region=VANCOUVER, title=quoted), row("y", region="Toronto Region")],
+        encoding,
+    )
+    usual = write_month(tmp_path / "2026-10.csv", [row("1", region=VANCOUVER)])
+    assert detect_format(odd) == RawFormat(detected, ",")
+    assert detect_format(usual) == RawFormat("utf-16", "\t")
+
+    con = build_database([odd, usual])
+    assert values(
+        con, "select economic_region from postings order by source_month, posting_id"
+    ) == [
+        VANCOUVER,
+        "Toronto Region",
+        VANCOUVER,
+    ]
+    rows = values(
+        con,
+        "select posting_id, job_title, first_posting_date, annual_salary from postings "
+        "where source_month = '2024-07-01' order by posting_id",
+    )
+    ids = [r[0] for r in rows]
+    assert len(set(ids)) == 2 and all(i.startswith("2024-07 row ") for i in ids)
+    assert rows[0][1:] == (quoted, datetime.date(2026, 10, 2), pytest.approx(30 * 37.5 * 52))
+    assert values(con, "select posting_id from postings where source_month > '2025-01-01'") == ["1"]

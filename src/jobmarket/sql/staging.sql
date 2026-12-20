@@ -2,7 +2,8 @@
 --
 -- One row is one posting at one work location in one monthly snapshot.
 -- Job Bank writes missing values as 'NA'; columns missing from older monthly
--- files arrive as NULL. Salaries are converted to an annual figure:
+-- files arrive as NULL. The files for June to September 2024 write dates as
+-- 2024-06-07 instead of 2024/06/07. Salaries are converted to an annual figure:
 --   Hour      x weekly hours x 52 (weekly hours from the posting, else 40)
 --   Day       x 260 (5 days x 52 weeks)
 --   Week      x 52
@@ -58,7 +59,8 @@ with typed as (
         nullif("NOC21 Code", 'NA') as noc_code,
         nullif("NOC21 Code Name", 'NA') as noc_name,
         "External Indicator" = '1' as is_external,
-        try_strptime(nullif("First Posting Date", 'NA'), '%Y/%m/%d')::date as first_posting_date,
+        try_strptime(nullif("First Posting Date", 'NA'), ['%Y/%m/%d', '%Y-%m-%d'])::date
+            as first_posting_date,
         try_cast(nullif("Vacancy Count", 'NA') as integer) as vacancies,
         nullif("Education LOS", 'NA') as education,
         nullif("Experience Level", 'NA') as experience,
