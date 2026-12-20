@@ -137,6 +137,20 @@ TABLES = [
             ("AI training gig", 322, 6.9, 0.1, 124800.0),
         ],
     ),
+    Table(
+        "05_direct_experience",
+        "Experience by year",
+        "",
+        ("year", "under_2_years_pct", "other_occupations_under_2_years_pct"),
+        [("to Nov 2025", 50.8, 73.7), ("to Nov 2026", 39.9, None)],
+    ),
+    Table(
+        "09_monthly",
+        "Monthly by source",
+        "",
+        ("month", "direct_canada", "direct_toronto", "job_board_canada", "job_board_toronto"),
+        [("2025-12", 226, 83, 709, 465), ("2026-01", 216, 71, 955, 517)],
+    ),
     Table("01_overview", "Overview", "", ("rows",), [(1,)]),  # no chart for this table
 ]
 

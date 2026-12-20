@@ -47,10 +47,9 @@ def test_listed_exceptions_need_no_report_value():
     assert check.unsupported(text, REPORT) == []
 
 
-def test_the_committed_readme_matches_the_committed_report():
+def test_the_committed_readme_matches_the_committed_reports():
     readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
-    report_text = (ROOT / "reports" / "summary.md").read_text(encoding="utf-8")
-    assert check.unsupported(readme_text, report_text) == []
+    assert check.unsupported(readme_text, check.committed_reports()) == []
 
 
 def test_notebook_markdown_is_checked_and_code_cells_are_ignored():
@@ -69,10 +68,9 @@ def test_notebook_markdown_is_checked_and_code_cells_are_ignored():
     assert check.unsupported_in(text, REPORT) == ["60%"]
 
 
-def test_the_committed_notebook_matches_the_committed_report():
+def test_the_committed_notebook_matches_the_committed_reports():
     notebook = (ROOT / "notebooks" / "findings.ipynb").read_text(encoding="utf-8")
-    report_text = (ROOT / "reports" / "summary.md").read_text(encoding="utf-8")
-    assert check.unsupported_in(check.notebook_text(notebook), report_text) == []
+    assert check.unsupported_in(check.notebook_text(notebook), check.committed_reports()) == []
 
 
 def test_main_reports_each_document(capsys, tmp_path):

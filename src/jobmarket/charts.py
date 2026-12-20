@@ -423,6 +423,87 @@ def direct_family_gaps(table: Table, path: Path) -> Path | None:
     )
 
 
+def history_monthly(table: Table, path: Path) -> Path:
+    """Two stacked panels with their own scale: direct postings above, job boards below."""
+    import matplotlib.pyplot as plt
+
+    rows = _rows(table)
+    months = [r["month"] for r in rows]
+    fig, axes = plt.subplots(2, 1, figsize=(9, 6.4), sharex=True, facecolor=SURFACE)
+    for ax, source in (
+        (axes[0], "direct"),
+        (axes[1], "job_board"),
+    ):
+        _style(ax, value_axis="y")
+        for place, color, label in (
+            ("canada", COMPARISON, "Canada"),
+            ("toronto", TORONTO, "Toronto Region"),
+        ):
+            values = [r[f"{source}_{place}"] for r in rows]
+            ax.plot(range(len(rows)), values, color=color, linewidth=2, label=label)
+            ax.annotate(
+                f"{values[-1]:,}",
+                (len(rows) - 1, values[-1]),
+                xytext=(6, 0),
+                textcoords="offset points",
+                va="center",
+                color=INK_SECONDARY,
+                fontsize=8,
+            )
+        ax.set_ylim(0, max(r[f"{source}_canada"] for r in rows) * 1.12)
+        ax.set_ylabel("Tech postings per month", color=MUTED, fontsize=9)
+    ticks = [i for i, month in enumerate(months) if month.endswith(("-01", "-07"))]
+    axes[1].set_xticks(ticks, [months[i] for i in ticks])
+    axes[1].set_xlim(-0.5, len(rows) + 2)
+    axes[0].legend(loc="upper right", frameon=False, fontsize=9, labelcolor=INK_SECONDARY)
+    axes[1].set_title("Copied from external job boards", loc="left", color=INK, fontsize=10)
+    return _finish(
+        fig,
+        axes[0],
+        "Tech postings on Job Bank since 2023, by source",
+        "Posted by employers directly (distinct postings per monthly file; scales differ)",
+        path,
+    )
+
+
+def history_experience(table: Table, path: Path) -> Path:
+    """Share of direct postings asking for under 2 years: tech against other occupations."""
+    import matplotlib.pyplot as plt
+
+    rows = _rows(table)
+    positions = range(len(rows))
+    fig, ax = plt.subplots(figsize=(8, 4), facecolor=SURFACE)
+    _style(ax, value_axis="y")
+    for column, color, label in (
+        ("other_occupations_under_2_years_pct", COMPARISON, "All other occupations"),
+        ("under_2_years_pct", TORONTO, "Tech occupations"),
+    ):
+        values = [r[column] or 0 for r in rows]
+        ax.plot(positions, values, color=color, linewidth=2, marker="o", markersize=8, label=label)
+        for x, value in zip(positions, values, strict=True):
+            ax.annotate(
+                f"{value:.0f}%",
+                (x, value),
+                xytext=(0, 9),
+                textcoords="offset points",
+                ha="center",
+                color=INK_SECONDARY,
+                fontsize=8,
+            )
+    ax.set_xticks(list(positions), [f"Year {r['year']}" for r in rows])
+    ax.set_xlim(-0.4, len(rows) - 0.6)
+    ax.set_ylim(0, 100)
+    ax.set_ylabel("Postings asking for under 2 years (%)", color=MUTED, fontsize=9)
+    ax.legend(loc="lower left", frameon=False, fontsize=9, labelcolor=INK_SECONDARY)
+    return _finish(
+        fig,
+        ax,
+        "Direct postings open to people with little experience",
+        "Share asking for less than 2 years of experience, Canada, direct employer postings",
+        path,
+    )
+
+
 #: Analysis table name -> (chart function, file name)
 CHARTS = {
     "03_salary_by_family": (salary_by_family, "salary_by_family.png"),
@@ -434,6 +515,8 @@ CHARTS = {
     "15_toronto_salary_by_title_level": (title_levels, "title_levels.png"),
     "17_specialties": (specialties, "specialties.png"),
     "21_direct_family_gaps": (direct_family_gaps, "direct_family_gaps.png"),
+    "05_direct_experience": (history_experience, "history_experience.png"),
+    "09_monthly": (history_monthly, "history_monthly.png"),
 }
 
 

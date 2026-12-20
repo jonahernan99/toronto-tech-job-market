@@ -64,24 +64,32 @@ def render_table(table: Table, figure: str | None = None) -> str:
     return "\n".join(lines)
 
 
+SUMMARY_TITLE = "Toronto Tech Job Market: SQL Analysis Report"
+HISTORY_TITLE = "Toronto Tech Job Market: Four Years of Postings"
+
+
 def render_report(
     tables: Sequence[Table],
     *,
+    title: str = SUMMARY_TITLE,
+    command: str = "report",
+    queries: str = "analysis",
     generated: date | None = None,
     figures: Mapping[str, str] | None = None,
 ) -> str:
     """Render every table, with the data attribution the licence requires.
 
     ``figures`` maps a table name to an image path, relative to the report,
-    shown above that table.
+    shown above that table. ``command`` and ``queries`` say which subcommand and
+    which folder of SQL files the tables come from.
     """
     figures = figures or {}
     generated = generated or date.today()
     parts = [
-        "# Toronto Tech Job Market: SQL Analysis Report",
+        f"# {title}",
         "",
-        f"Generated on {generated.isoformat()} by `jobmarket report` from the queries in "
-        "[`src/jobmarket/sql/analysis`](../src/jobmarket/sql/analysis). Salaries are in CAD.",
+        f"Generated on {generated.isoformat()} by `jobmarket {command}` from the queries in "
+        f"[`src/jobmarket/sql/{queries}`](../src/jobmarket/sql/{queries}). Salaries are in CAD.",
         "",
     ]
     for table in tables:

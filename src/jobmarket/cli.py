@@ -1,4 +1,4 @@
-"""Command-line interface: jobmarket download, build, report, export, refresh and the audit."""
+"""Command-line interface: jobmarket download, build, report, history, export and more."""
 
 from __future__ import annotations
 
@@ -11,11 +11,11 @@ from pathlib import Path
 import duckdb
 
 from jobmarket import audit, sources
-from jobmarket.analysis import run_analysis
+from jobmarket.analysis import Table, run_analysis, run_history
 from jobmarket.charts import render_charts
 from jobmarket.database import apply_staging, build_database
 from jobmarket.export import export_postings
-from jobmarket.report import render_report
+from jobmarket.report import HISTORY_TITLE, render_report
 from jobmarket.uncertainty import gap_tables
 
 EXIT_OK = 0
@@ -63,6 +63,13 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_AUDIT,
         help=f"Labelled title audit added to the report if it exists (default: {DEFAULT_AUDIT})",
     )
+
+    history = commands.add_parser(
+        "history", help="Compare years, on a database built from several years of files"
+    )
+    history.add_argument("--db", type=Path, default=Path("data/history.duckdb"), help="Database")
+    history.add_argument("--out", type=Path, default=Path("reports/history.md"), help="Report file")
+    history.add_argument("--no-charts", action="store_true", help="Skip the PNG charts")
 
     export = commands.add_parser("export", help="Write one CSV row per tech posting")
     export.add_argument("--db", type=Path, default=Path("data/jobmarket.duckdb"), help="Database")
@@ -150,18 +157,56 @@ def _run_report(args: argparse.Namespace) -> int:
         tables += gap_tables(con)
     finally:
         con.close()
-    args.out.parent.mkdir(parents=True, exist_ok=True)
+    _write_report(tables, args.out, charts=not args.no_charts)
+    return EXIT_OK
+
+
+def _run_history(args: argparse.Namespace) -> int:
+    if not args.db.exists():
+        print(
+            f"error: {args.db} not found; run `jobmarket build --db {args.db}` on several "
+            "years of files first",
+            file=sys.stderr,
+        )
+        return EXIT_ERROR
+    con = duckdb.connect(str(args.db))
+    try:
+        apply_staging(con)
+        ((months,),) = con.sql("select count(distinct source_month) from postings").fetchall()
+        if months <= 24:
+            print(
+                f"error: {args.db} holds {months} months; the history compares the latest "
+                "year with two years earlier and needs more than 24",
+                file=sys.stderr,
+            )
+            return EXIT_ERROR
+        tables = run_history(con)
+    finally:
+        con.close()
+    _write_report(
+        tables,
+        args.out,
+        charts=not args.no_charts,
+        title=HISTORY_TITLE,
+        command="history",
+        queries="history",
+    )
+    return EXIT_OK
+
+
+def _write_report(tables: list[Table], out: Path, *, charts: bool, **text: str) -> None:
+    """Draw the charts next to ``out`` and write the Markdown report."""
+    out.parent.mkdir(parents=True, exist_ok=True)
     figures: dict[str, str] = {}
-    if not args.no_charts:
+    if charts:
         try:
-            written = render_charts(tables, args.out.parent / "figures")
+            written = render_charts(tables, out.parent / "figures")
         except ImportError:
             print("warning: matplotlib is not installed, skipping charts", file=sys.stderr)
         else:
             figures = {name: f"figures/{path.name}" for name, path in written.items()}
-    args.out.write_text(render_report(tables, figures=figures), encoding="utf-8")
-    print(f"Wrote {len(tables)} tables and {len(figures)} charts to {args.out}")
-    return EXIT_OK
+    out.write_text(render_report(tables, figures=figures, **text), encoding="utf-8")
+    print(f"Wrote {len(tables)} tables and {len(figures)} charts to {out}")
 
 
 def _run_export(args: argparse.Namespace) -> int:
@@ -259,6 +304,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "download": _run_download,
         "build": _run_build,
         "report": _run_report,
+        "history": _run_history,
         "export": _run_export,
         "refresh": _run_refresh,
         "audit-sample": _run_audit_sample,

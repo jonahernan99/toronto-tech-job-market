@@ -1,4 +1,4 @@
-"""Run the SQL analysis queries in ``sql/analysis`` against the ``postings`` view.
+"""Run the SQL queries in ``sql/analysis`` and ``sql/history`` against the ``postings`` view.
 
 Each query lives in its own ``.sql`` file so it can be read and run on its own
 in any DuckDB client. The first comment line holds the title
@@ -45,9 +45,9 @@ def _parse(name: str, sql: str) -> Query:
     return Query(name=name, title=title, notes=" ".join(notes), sql=sql)
 
 
-def load_queries() -> list[Query]:
-    """Load the bundled analysis queries in file-name order."""
-    folder = resources.files("jobmarket").joinpath("sql/analysis")
+def load_queries(name: str = "analysis") -> list[Query]:
+    """Load the bundled queries of ``sql/<name>`` in file-name order."""
+    folder = resources.files("jobmarket").joinpath(f"sql/{name}")
     files = sorted(
         (entry for entry in folder.iterdir() if entry.name.endswith(".sql")),
         key=lambda entry: entry.name,
@@ -55,10 +55,9 @@ def load_queries() -> list[Query]:
     return [_parse(entry.name.removesuffix(".sql"), entry.read_text("utf-8")) for entry in files]
 
 
-def run_analysis(con: duckdb.DuckDBPyConnection) -> list[Table]:
-    """Run every analysis query and return the results in order."""
+def _run(con: duckdb.DuckDBPyConnection, queries: list[Query]) -> list[Table]:
     tables = []
-    for query in load_queries():
+    for query in queries:
         relation = con.sql(query.sql)
         tables.append(
             Table(
@@ -70,3 +69,27 @@ def run_analysis(con: duckdb.DuckDBPyConnection) -> list[Table]:
             )
         )
     return tables
+
+
+def run_analysis(con: duckdb.DuckDBPyConnection) -> list[Table]:
+    """Run every analysis query and return the results in order."""
+    return _run(con, load_queries())
+
+
+#: ``postings`` with its 12-month year, counted back from the latest month loaded.
+HISTORY_VIEW = """
+create or replace temp view history_postings as
+with latest as (select max(source_month) as month from postings)
+select
+    p.*,
+    date_diff('month', p.source_month, latest.month) as months_ago,
+    months_ago // 12 as years_ago,
+    'to ' || strftime(latest.month - to_months(12 * cast(years_ago as integer)), '%b %Y') as year
+from postings as p, latest
+"""
+
+
+def run_history(con: duckdb.DuckDBPyConnection) -> list[Table]:
+    """Run the multi-year queries; meaningful on a database built from several years."""
+    con.execute(HISTORY_VIEW)
+    return _run(con, load_queries("history"))
