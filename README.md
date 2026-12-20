@@ -9,7 +9,8 @@
 **What does the tech job market in Toronto look like in official government data?**
 A reproducible SQL analysis of a year of postings from Canada's National Job
 Bank: which tech occupations are hiring, what they pay, and how demand changes
-month to month.
+month to month. Four years of files (3.95 million rows) separate real trends
+from changes in the data's sources.
 
 > **Try it:** the [interactive dashboard](https://jonahernan99.github.io/toronto-tech-job-market/)
 > compares Toronto with the rest of Canada or with another tech hub, such as
@@ -53,7 +54,9 @@ postings give $95,000 in Toronto and $90,000 elsewhere in both.
 
 From the 12 monthly files for December 2025 to November 2026 (618,074 rows,
 12,195 distinct tech postings, 5,894 of them in the Toronto Region). The full
-tables are in [`reports/summary.md`](reports/summary.md).
+tables are in [`reports/summary.md`](reports/summary.md). Findings 14 to 16
+compare four years, from January 2023, with the tables in
+[`reports/history.md`](reports/history.md).
 
 1. **Toronto holds about half of Canada's tech postings on Job Bank:** 54% of
    software postings and 54% of data postings are in the Toronto Region.
@@ -89,8 +92,8 @@ tables are in [`reports/summary.md`](reports/summary.md).
    postings are not tech jobs (finding 12).
 4. **Toronto's share dropped in the second half of the period,** from 50–59%
    between December and May to 35–46% between June and November (35% in
-   November, the lowest month). One year of data cannot tell a seasonal
-   pattern from a trend.
+   November, the lowest month). This is not a seasonal pattern, and it comes
+   almost entirely from job board postings (finding 15).
 
    ![Monthly tech postings, Toronto Region vs. Canada](reports/figures/monthly_trend.png)
 5. **Most postings ask for a degree and some experience.** Of the Toronto tech
@@ -174,7 +177,9 @@ tables are in [`reports/summary.md`](reports/summary.md).
     DevOps against 4.3%, and 5.0% QA against 1.5%; the rest of Canada names IT
     support more often (10.2% against 4.4%). AI titles did not grow during the
     year: between 2.5% and 6.5% of Canada's titled tech postings each month,
-    lowest from August to October. Pay barely separates the specialties: most
+    lowest from August to October. Over four years they did, from 0.5% of them
+    in 2023 to 4.5% in the latest year, though the job boards in the data
+    changed in between. Pay barely separates the specialties: most
     Toronto medians sit at $120,000, partly because 448 job board postings give
     exactly $10,000 a month; IT support ($80,000) and titles naming no
     specialty ($72,500) are the exceptions. The rules agree with the hand
@@ -185,6 +190,33 @@ tables are in [`reports/summary.md`](reports/summary.md).
     optimistic.
 
    ![Specialty named in employer titles, Toronto Region vs. rest of Canada](reports/figures/specialties.png)
+
+14. **Employers post far fewer tech jobs on Job Bank than two years ago.**
+    Direct postings averaged 736 tech ads a month in the year to November 2024
+    and 225 in the year to November 2026: a fall of about 70%, against 34% for
+    all other occupations. Every tech family fell, from 41% in security to 81%
+    in web. Tech is not alone: business, finance and administration fell 63%.
+    Part of this may be employers leaving Job Bank, or changes in the federal
+    programs that require advertising there, rather than less hiring; the data
+    cannot separate them.
+
+    ![Tech postings per month since 2023, posted by employers directly and copied from job boards](reports/figures/history_monthly.png)
+15. **Sudden jumps in job board postings are changes of source, not of the
+    market.** In April 2025, job board postings for all occupations fell 54% in
+    Ontario and 47% in British Columbia in one month (tech ones 78% and 83%),
+    while employers' direct postings there fell 5%. Toronto's share of tech
+    postings follows these jumps: it rose between the two halves of 2023, did
+    not move in 2024 and fell in 2025 and 2026, so there is no yearly cycle.
+    Among direct postings it stayed between 32% and 41% until the latest six
+    months (29%).
+16. **Direct tech postings ask for more experience than before.** 60% were
+    open to people with under 2 years of experience in the year to November
+    2024, and 40% in the latest year. The share fell in all six families, for
+    example from 49% to 27% in software and from 60% to 32% in data, and less
+    in all other occupations (76% to 69%). With fewer postings as well, entry-level
+    tech ads on Job Bank are much scarcer than two years ago.
+
+    ![Share of direct postings asking for under 2 years of experience, tech and other occupations, by year](reports/figures/history_experience.png)
 
 These figures describe Job Bank, not the whole market (see
 [Limitations](#limitations)). Salary ranges for some occupations are narrow,
@@ -251,11 +283,23 @@ latest 12 months:
 jobmarket refresh                 # download, build, report and export
 ```
 
+The four-year comparison uses its own database and report:
+
+```bash
+jobmarket download --last 48      # every month since January 2023, about 3 GB
+jobmarket build --db data/history.duckdb
+jobmarket history                 # reports/history.md and its charts
+```
+
+open.canada.ca limits how many files can be downloaded in a short time. When it
+answers "too many requests", the download waits as long as the site asks and
+continues; files already downloaded are skipped.
+
 `build --last 12` loads only the most recent files, so older months left in
 `data/raw` do not stretch the analysis past a year. The figures quoted in this
 README and in the notebook's text are written by hand from the report, so
 [`scripts/check_readme_numbers.py`](scripts/check_readme_numbers.py) checks
-each of them against `reports/summary.md` (exact, or rounded as written), and
+each of them against the two generated reports (exact, or rounded as written), and
 tests run it in CI: a refresh that changes a number fails until the README and
 the notebook are updated.
 
@@ -288,7 +332,13 @@ order by postings desc;
 
 Real government data is messy. The pipeline deals with:
 
-- **Unusual encoding:** files are UTF-16, tab-separated text, not standard CSV.
+- **Three file formats:** most files are UTF-16, tab-separated text. June to
+  September 2024 are comma-separated instead, two in UTF-8 and two in
+  Windows-1252, with dates written `2024-06-07` and no row identifier. Each
+  file's format is detected when it is loaded.
+- **Sources that come and go:** which job boards feed Job Bank changes over the
+  years (finding 15), so comparisons over several years use employers' direct
+  postings, and job board counts are shown apart.
 - **Columns change over time:** "Official Language" exists in recent months
   only, so files are combined by column name, not position.
 - **Inconsistent headers:** one column is spelled `Economic  Region`, with two
@@ -373,6 +423,7 @@ Real government data is messy. The pipeline deals with:
 - [x] Hand-labelled audit of occupation codes against employer titles
 - [x] Specialty named in employer titles (AI, data, cloud...), checked against the audit
 - [x] Bootstrap intervals for salary gaps between Toronto and other places
+- [x] Four years of postings: trends in direct postings, source changes, experience asked for
 
 ## Development
 
