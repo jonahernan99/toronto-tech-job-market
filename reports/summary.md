@@ -1,6 +1,6 @@
 # Toronto Tech Job Market: SQL Analysis Report
 
-Generated on 2026-12-13 by `jobmarket report` from the queries in [`src/jobmarket/sql/analysis`](../src/jobmarket/sql/analysis). Salaries are in CAD.
+Generated on 2026-12-20 by `jobmarket report` from the queries in [`src/jobmarket/sql/analysis`](../src/jobmarket/sql/analysis). Salaries are in CAD.
 
 ## Overview
 
@@ -313,6 +313,35 @@ _Plausible salaries of the sampled postings, as annual figures; hourly rates are
 | IT & systems | not_tech: other occupation | 32 | 30 | 67,800 |
 | IT & systems | tech | 49 | 44 | 97,200 |
 | IT & systems | unclear | 16 | 15 | 79,800 |
+
+## Direct salary gap by family, Toronto minus the rest of Canada (CAD)
+
+_Difference between the two medians of the direct employer salary table, with a 95% bootstrap interval (4,000 resamples of both groups). An interval that includes zero means these postings cannot tell which place pays more. Postings are treated as independent, so the real uncertainty is larger where one employer posted several ads. Rounded to the nearest $100._
+
+![Direct salary gap by family, Toronto minus the rest of Canada (CAD)](figures/direct_family_gaps.png)
+
+| Family | Toronto salaries | Rest salaries | Gap | Interval low | Interval high | Toronto is |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Networks & support | 237 | 620 | 1,800 | -100 | 3,700 | not distinguishable |
+| Software | 195 | 422 | 7,500 | 1,300 | 11,300 | higher |
+| IT & systems | 158 | 345 | 4,700 | -100 | 7,900 | not distinguishable |
+| Data | 97 | 177 | 12,500 | 5,800 | 17,000 | higher |
+| Web | 92 | 278 | -2,700 | -4,700 | 600 | not distinguishable |
+| Security | 28 | 62 | 1,300 | -14,400 | 8,300 | not distinguishable |
+
+## Direct salary gap by tech hub, each region minus Toronto (CAD)
+
+_Same method as the table above, for the regions of the tech hubs table. Families are pooled, so a gap also reflects a different mix of occupations. Salaries are not adjusted for the cost of living._
+
+| Region | Region salaries | Toronto salaries | Gap | Interval low | Interval high | Region is |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Lower Mainland–Southwest Region | 428 | 807 | -3,500 | -6,700 | -500 | lower |
+| Montréal Region | 197 | 807 | -7,000 | -10,700 | -3,000 | lower |
+| Calgary Region | 144 | 807 | -5,400 | -9,400 | -2,500 | lower |
+| Montérégie Region | 44 | 807 | -7,700 | -15,000 | -500 | lower |
+| Ottawa Region | 84 | 807 | 4,200 | -2,500 | 14,300 | not distinguishable |
+| Kitchener–Waterloo–Barrie Region | 73 | 807 | -3,200 | -6,900 | 9,100 | not distinguishable |
+| Edmonton Region | 120 | 807 | -8,200 | -11,800 | -3,400 | lower |
 
 ---
 

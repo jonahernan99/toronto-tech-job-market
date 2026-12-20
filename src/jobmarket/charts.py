@@ -348,6 +348,81 @@ def specialties(table: Table, path: Path) -> Path:
     )
 
 
+def direct_family_gaps(table: Table, path: Path) -> Path | None:
+    """One row per family: the gap as a dot, its 95% interval as a bar, and a line at zero.
+
+    Families with too few salaries for an interval are left out; with none left, no chart.
+    """
+    import matplotlib.pyplot as plt
+
+    rows = [r for r in _rows(table) if r["gap"] is not None]
+    if not rows:
+        return None
+    rows.sort(key=lambda r: r["gap"])  # the axis draws upwards: largest gap on top
+    fig, ax = plt.subplots(figsize=(8, 0.5 * len(rows) + 1.8), facecolor=SURFACE)
+    _style(ax, value_axis="x")
+    ax.axvline(0, color=INK_SECONDARY, linewidth=1, zorder=1)
+    for y, r in enumerate(rows):
+        # Filled dots exclude zero; hollow ones do not, so the reading is not color alone.
+        clear = r["interval_low"] > 0 or r["interval_high"] < 0
+        ax.plot(
+            [r["interval_low"] / 1000, r["interval_high"] / 1000],
+            [y, y],
+            color=TORONTO,
+            linewidth=6,
+            alpha=0.3,
+            solid_capstyle="round",
+            zorder=2,
+        )
+        ax.plot(
+            r["gap"] / 1000,
+            y,
+            "o",
+            markersize=8,
+            markeredgewidth=2,
+            markeredgecolor=TORONTO,
+            markerfacecolor=TORONTO if clear else SURFACE,
+            zorder=3,
+        )
+        ax.annotate(
+            f"{r['gap'] / 1000:+.1f}k".replace("+", "+$").replace("-", "\u2212$"),
+            (r["interval_high"] / 1000, y),
+            xytext=(10, 0),
+            textcoords="offset points",
+            va="center",
+            color=INK_SECONDARY,
+            fontsize=8,
+        )
+    ax.set_yticks(
+        range(len(rows)),
+        [f"{r['family']}  ({r['toronto_salaries']:,} vs. {r['rest_salaries']:,})" for r in rows],
+        color=INK,
+    )
+    ax.set_ylim(-0.6, len(rows) - 0.4)
+    low = min(r["interval_low"] for r in rows) / 1000
+    high = max(r["interval_high"] for r in rows) / 1000
+    ax.set_xlim(min(low, 0) - 1.5, max(high, 0) + 4)
+    ax.set_xlabel(
+        "Toronto median minus rest of Canada (CAD, thousands): dot = gap, bar = 95% interval",
+        color=MUTED,
+        fontsize=9,
+    )
+    clear = [r["family"].lower() for r in rows if r["interval_low"] > 0]
+    title = (
+        f"Toronto clearly pays more only in {' and '.join(clear)}"
+        if clear
+        else "No family clearly pays more in Toronto in direct postings"
+    )
+    return _finish(
+        fig,
+        ax,
+        title,
+        "Direct employer postings (salaries in brackets); hollow dots: the interval includes zero",
+        path,
+        tight_bbox=True,
+    )
+
+
 #: Analysis table name -> (chart function, file name)
 CHARTS = {
     "03_salary_by_family": (salary_by_family, "salary_by_family.png"),
@@ -358,6 +433,7 @@ CHARTS = {
     "13_direct_industries": (direct_industries, "direct_industries.png"),
     "15_toronto_salary_by_title_level": (title_levels, "title_levels.png"),
     "17_specialties": (specialties, "specialties.png"),
+    "21_direct_family_gaps": (direct_family_gaps, "direct_family_gaps.png"),
 }
 
 
@@ -375,6 +451,8 @@ def render_charts(tables: Sequence[Table], out_dir: str | Path) -> dict[str, Pat
         if table.name not in CHARTS or not table.rows:
             continue
         draw, filename = CHARTS[table.name]
-        written[table.name] = draw(table, out_dir / filename)
+        path = draw(table, out_dir / filename)
         plt.close("all")
+        if path is not None:
+            written[table.name] = path
     return written

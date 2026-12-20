@@ -11,7 +11,29 @@ pytest.importorskip("matplotlib")
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
+GAP_COLUMNS = (
+    "family",
+    "toronto_salaries",
+    "rest_salaries",
+    "gap",
+    "interval_low",
+    "interval_high",
+    "toronto_is",
+)
+TOO_FEW = ("Security", 4, 62, None, None, None, "too few salaries")
+
 TABLES = [
+    Table(
+        "21_direct_family_gaps",
+        "Gaps",
+        "",
+        GAP_COLUMNS,
+        [
+            ("Software", 195, 422, 7500, 1300, 11300, "higher"),
+            ("Web", 92, 278, -2700, -4700, 600, "not distinguishable"),
+            TOO_FEW,
+        ],
+    ),
     Table(
         "03_salary_by_family",
         "Salaries",
@@ -174,3 +196,9 @@ def test_missing_matplotlib_only_skips_charts(month_files, tmp_path, capsys, mon
     captured = capsys.readouterr()
     assert "skipping charts" in captured.err
     assert "and 0 charts" in captured.out
+
+
+def test_no_gap_chart_when_every_family_has_too_few_salaries(tmp_path):
+    table = Table("21_direct_family_gaps", "Gaps", "", GAP_COLUMNS, [TOO_FEW])
+    assert render_charts([table], tmp_path) == {}
+    assert list(tmp_path.iterdir()) == []

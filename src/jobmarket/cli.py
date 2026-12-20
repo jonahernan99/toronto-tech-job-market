@@ -16,6 +16,7 @@ from jobmarket.charts import render_charts
 from jobmarket.database import apply_staging, build_database
 from jobmarket.export import export_postings
 from jobmarket.report import render_report
+from jobmarket.uncertainty import gap_tables
 
 EXIT_OK = 0
 EXIT_ERROR = 2
@@ -146,6 +147,7 @@ def _run_report(args: argparse.Namespace) -> int:
         tables = run_analysis(con)
         if args.audit is not None and args.audit.exists():
             tables += audit.report_tables(con, audit.read_labels(args.audit))
+        tables += gap_tables(con)
     finally:
         con.close()
     args.out.parent.mkdir(parents=True, exist_ok=True)
