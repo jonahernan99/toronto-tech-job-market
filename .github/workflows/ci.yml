@@ -18,8 +18,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
+      # Not editable: the tests then run against the files a user would get,
+      # including the SQL queries shipped as package data.
       - name: Install
-        run: pip install -e ".[dev]"
+        run: pip install ".[dev]"
       - name: Lint
         run: ruff check . && ruff format --check .
       - name: Test
