@@ -14,6 +14,8 @@ import calendar
 import json
 import re
 import shutil
+import time
+import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -28,6 +30,15 @@ _MONTHS = {name.lower(): number for number, name in enumerate(calendar.month_nam
 _TITLE_RE = re.compile(r"^\s*(?P<month>[A-Za-z]+)\s+(?P<year>\d{4})\b")
 
 Opener = Callable[..., Any]
+
+#: HTTP statuses that ask the client to come back later.
+BUSY_STATUSES = (429, 503)
+#: Requests per file before giving up on a busy server.
+MAX_ATTEMPTS = 5
+#: Wait when a busy server does not say how long, doubled on each attempt.
+DEFAULT_WAIT = 60
+#: Longest wait worth sitting through; beyond it the error is raised instead.
+MAX_WAIT = 900
 
 
 @dataclass(frozen=True, order=True)
@@ -67,6 +78,30 @@ def fetch_package(*, opener: Opener = urllib.request.urlopen, timeout: float = 6
         return json.load(response)
 
 
+def _wait_seconds(error: urllib.error.HTTPError, attempt: int) -> int:
+    """Seconds the server asks to wait (``Retry-After``), or a doubling default."""
+    header = (error.headers.get("Retry-After") if error.headers else None) or ""
+    return int(header) if header.strip().isdigit() else DEFAULT_WAIT * 2**attempt
+
+
+def _open_patiently(
+    url: str, *, opener: Opener, timeout: float, sleep: Callable[[float], None]
+) -> Any:
+    """Open ``url``, waiting as long as a busy server asks before each new attempt."""
+    for attempt in range(MAX_ATTEMPTS):
+        try:
+            return opener(url, timeout=timeout)
+        except urllib.error.HTTPError as error:
+            if error.code not in BUSY_STATUSES or attempt == MAX_ATTEMPTS - 1:
+                raise
+            wait = _wait_seconds(error, attempt)
+            if wait > MAX_WAIT:
+                raise
+            print(f"Server busy (HTTP {error.code}); waiting {wait} s", flush=True)
+            sleep(wait)
+    raise AssertionError("unreachable: the last attempt returns or raises")
+
+
 def download(
     file: MonthlyFile,
     dest_dir: str | Path,
@@ -74,12 +109,14 @@ def download(
     overwrite: bool = False,
     opener: Opener = urllib.request.urlopen,
     timeout: float = 300,
+    sleep: Callable[[float], None] = time.sleep,
 ) -> Path:
     """Save ``file`` as ``dest_dir/YYYY-MM.csv`` and return its path.
 
     Existing files are kept unless ``overwrite`` is set. Data is written to a
     temporary file first, so an interrupted download never leaves a partial
-    CSV behind under the final name.
+    CSV behind under the final name. When the server answers 429 or 503, the
+    download waits as long as it asks before trying again.
     """
     if not file.url.startswith("https://"):
         raise ValueError(f"Refusing to download from a non-HTTPS URL: {file.url}")
@@ -90,7 +127,10 @@ def download(
         return target
 
     partial = target.with_suffix(".csv.part")
-    with opener(file.url, timeout=timeout) as response, partial.open("wb") as out:
+    with (
+        _open_patiently(file.url, opener=opener, timeout=timeout, sleep=sleep) as response,
+        partial.open("wb") as out,
+    ):
         shutil.copyfileobj(response, out)
     partial.replace(target)
     return target

@@ -109,7 +109,7 @@ def _run_download(args: argparse.Namespace) -> int:
     files = sources.parse_monthly_files(sources.fetch_package())[-args.last :]
     for file in files:
         path = sources.download(file, args.dest, overwrite=args.overwrite)
-        print(f"{file.label}  {path}")
+        print(f"{file.label}  {path}", flush=True)
     return EXIT_OK
 
 

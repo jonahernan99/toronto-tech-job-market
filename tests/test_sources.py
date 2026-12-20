@@ -1,5 +1,7 @@
 import io
 from datetime import date
+from email.message import Message
+from urllib.error import HTTPError
 
 import pytest
 
@@ -97,3 +99,48 @@ def test_download_refuses_plain_http(tmp_path):
     file = MonthlyFile(date(2026, 10, 1), "http://example.org/oct2026.csv")
     with pytest.raises(ValueError, match="non-HTTPS"):
         download(file, tmp_path, opener=fake_opener(b"", []))
+
+
+def busy_opener(statuses, retry_after=None):
+    """Answer each status in turn with an HTTP error, then serve the file."""
+    pending = list(statuses)
+
+    def opener(url, timeout):
+        if pending:
+            headers = Message()
+            if retry_after is not None:
+                headers["Retry-After"] = retry_after
+            raise HTTPError(url, pending.pop(0), "busy", headers, None)
+        return io.BytesIO(b"data")
+
+    return opener
+
+
+OCTOBER = MonthlyFile(date(2026, 10, 1), "https://example.org/oct2026.csv")
+
+
+def test_download_waits_as_long_as_a_busy_server_asks(tmp_path):
+    waits = []
+    opener = busy_opener([429, 503], retry_after="7")
+    path = download(OCTOBER, tmp_path, opener=opener, sleep=waits.append)
+    assert path.read_bytes() == b"data"
+    assert waits == [7, 7]
+
+
+def test_download_doubles_its_own_wait_when_the_server_gives_none(tmp_path):
+    waits = []
+    download(OCTOBER, tmp_path, opener=busy_opener([429] * 3), sleep=waits.append)
+    assert waits == [60, 120, 240]
+
+
+@pytest.mark.parametrize(
+    ("statuses", "retry_after", "expected_waits"),
+    [([404], None, 0), ([429] * 9, "1", 4), ([429], "86400", 0)],
+    ids=["not a busy status", "too many attempts", "wait too long"],
+)
+def test_download_gives_up_without_leaving_files(tmp_path, statuses, retry_after, expected_waits):
+    waits = []
+    with pytest.raises(HTTPError):
+        download(OCTOBER, tmp_path, opener=busy_opener(statuses, retry_after), sleep=waits.append)
+    assert len(waits) == expected_waits
+    assert list(tmp_path.iterdir()) == []
