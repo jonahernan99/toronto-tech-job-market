@@ -265,7 +265,7 @@ def tech_hubs(table: Table, path: Path) -> Path:
         count="direct_salaries",
         focus_name="Direct employer postings (salaries counted)",
         other_name="All postings",
-        title="Toronto leads in postings, not in direct pay",
+        title="Toronto leads in postings; its lead in direct pay is small",
         subtitle="The eight regions with the most distinct tech postings (count in brackets)",
         path=path,
     )

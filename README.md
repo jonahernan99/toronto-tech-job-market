@@ -74,11 +74,14 @@ tables are in [`reports/summary.md`](reports/summary.md).
 
    Many of these salaries come from external job boards that reuse one wide
    range per occupation (finding 6). Counting only postings that employers
-   publish on Job Bank themselves, Toronto still pays more in five of six
-   families, but the gaps shrink: software $97,500 vs. $90,000, data $92,500
-   vs. $80,000, and web pays *less* in Toronto ($65,500 vs. $68,300). The
-   direct postings are fewer (28 to 237 per family in Toronto), so these
-   figures are noisier.
+   publish on Job Bank themselves, Toronto clearly pays more in just two of
+   the six families: data ($92,500 vs. $80,000) and software ($97,500 vs.
+   $90,000). These groups are small (28 to 237 salaries per family in
+   Toronto), so each gap has a 95% bootstrap interval, and for the other four
+   it includes zero. That covers web, where Toronto's median is *lower*
+   ($65,500 vs. $68,300): the difference could be chance.
+
+   ![Direct salary gap by tech family, Toronto minus the rest of Canada, with 95% intervals](reports/figures/direct_family_gaps.png)
 
 3. **The most advertised Toronto roles** are information systems specialists
    (1,750 postings), software developers (1,171), software engineers (696) and
@@ -106,14 +109,16 @@ tables are in [`reports/summary.md`](reports/summary.md).
    years, to $93,200 for 3 to 5 years and $108,500 for 5 years or more.
 
    ![Salary by experience asked for in Toronto Region tech postings](reports/figures/salary_by_experience.png)
-8. **Toronto has four times the tech postings of any other region, but not the
-   highest direct pay.** Vancouver (1,267 postings) and Montréal (900) follow
-   Toronto's 5,894. Across all postings Toronto's median is the highest
-   ($101,900), but in direct employer postings Ottawa is above it ($84,200 from
-   84 salaries vs. $80,000), and Kitchener–Waterloo, Vancouver and Calgary are
-   within $3,200 to $5,400. Only 14% of Toronto's postings are direct, so its
-   all-postings median mostly reflects external job boards. Salaries are not
-   adjusted for the cost of living.
+8. **Toronto has four times the tech postings of any other region, and no
+   other hub clearly pays more.** Vancouver (1,267 postings) and Montréal (900)
+   follow Toronto's 5,894. In direct employer postings Toronto's median is
+   $80,000. Ottawa's is higher ($84,200), but it rests on 84 salaries and the
+   95% interval of the gap runs from $2,500 less to $14,300 more. Kitchener–Waterloo
+   cannot be told apart from Toronto either. Vancouver, Montréal, Calgary,
+   Edmonton and Montérégie pay less, by $3,500 to $8,200. Only 14% of
+   Toronto's postings are direct, so its all-postings median ($101,900, the
+   highest) mostly reflects external job boards. Salaries are not adjusted for
+   the cost of living.
 
    ![Median salaries in the eight largest tech regions, all postings vs. direct employer postings](reports/figures/tech_hubs.png)
 9. **Direct postings come mostly from professional services, not finance.**
@@ -199,6 +204,13 @@ applying to hire through federal programs.
   to $250 are excluded from salary statistics (0.4% of hourly and 1.4% of
   yearly salaries).
 - **Medians, not averages,** with each posting counted once per region.
+- **Intervals for salary gaps.** Differences between direct-posting medians
+  carry a 95% bootstrap interval
+  ([`uncertainty.py`](src/jobmarket/uncertainty.py)): both groups are resampled
+  4,000 times, and a gap is called higher or lower only when the interval
+  excludes zero. Postings are treated as independent. The data has no employer
+  name, so several ads from one employer cannot be grouped, and the real
+  uncertainty is somewhat larger.
 - **Part-time postings.** Most give an hourly rate without weekly hours, so
   their pay is annualized at 40 hours, a full-time equivalent. Leaving every
   part-time posting out changes no Toronto family median by more than $1,500;
@@ -360,6 +372,7 @@ Real government data is messy. The pipeline deals with:
 - [x] Salary by level word in employer titles, with and without template ranges
 - [x] Hand-labelled audit of occupation codes against employer titles
 - [x] Specialty named in employer titles (AI, data, cloud...), checked against the audit
+- [x] Bootstrap intervals for salary gaps between Toronto and other places
 
 ## Development
 
