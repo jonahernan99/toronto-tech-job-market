@@ -183,37 +183,42 @@ _Employers must advertise on Job Bank before applying for a Labour Market Impact
 
 ## When direct postings moved to a new level
 
-_Breaks found by optimal segmentation of log monthly counts, with the number of breaks chosen by BIC and stretches of at least four months (src/jobmarket/breaks.py). Levels are average postings per month before and after. The likely range is a rough guide: months where the break fits nearly as well. Rule changes lists the numbers of the table above dated in the break month or the 3 months before it. Lining up in time does not show cause: the data cannot tell which ads were placed for an LMIA._
+_Breaks found by optimal segmentation of log monthly counts, with the number of breaks chosen by BIC and stretches of at least three months (src/jobmarket/breaks.py). Levels are average postings per month before and after. The likely range is a rough guide: months where the break fits nearly as well. Stable: a break within a month of it is found whatever the shortest stretch allowed, from 3 to 6 months. Rule changes lists the numbers of the table above dated in the break month or the 3 months before it. Lining up in time does not show cause: the data cannot tell which ads were placed for an LMIA._
 
-| Series | Break month | Likely range | Per month before | Per month after | Change % | Rule changes |
-| --- | --- | --- | ---: | ---: | ---: | --- |
-| Direct tech postings, Canada | May 2023 | May 2023 | 611 | 765 | 25.3% | none |
-| Direct tech postings, Canada | Aug 2024 | Aug 2024 | 765 | 647 | -15.4% | none |
-| Direct tech postings, Canada | Dec 2024 | Dec 2024 | 647 | 409 | -36.8% | 1, 2, 3, 4 |
-| Direct tech postings, Canada | Apr 2025 | Apr 2025 | 409 | 322 | -21.4% | 5 |
-| Direct tech postings, Canada | Oct 2025 | Oct 2025 | 322 | 225 | -30.0% | none |
-| Direct tech postings, Toronto Region | Jul 2023 | May 2023 to Jul 2023 | 208 | 289 | 38.5% | none |
-| Direct tech postings, Toronto Region | Sep 2024 | Aug 2024 to Oct 2024 | 289 | 225 | -22.2% | 1, 2 |
-| Direct tech postings, Toronto Region | Feb 2025 | Feb 2025 | 225 | 134 | -40.4% | 3, 4 |
-| Direct tech postings, Toronto Region | Oct 2025 | Oct 2025 | 134 | 81 | -39.7% | none |
-| Direct tech postings, Toronto Region | Feb 2026 | Feb 2026 | 81 | 66 | -18.9% | none |
-| Direct postings, all other occupations | Nov 2024 | Nov 2024 to Dec 2024 | 26,739 | 18,621 | -30.4% | 1, 2, 3 |
-| Direct postings, all other occupations | Sep 2025 | Sep 2025 | 18,621 | 14,419 | -22.6% | none |
-| Direct postings, all other occupations | Jan 2026 | Jan 2026 to Mar 2026 | 14,419 | 18,073 | 25.3% | none |
-| Direct postings, TEER 0-1 (management, university) | Dec 2024 | Nov 2024 to Dec 2024 | 4,026 | 2,932 | -27.2% | 1, 2, 3, 4 |
-| Direct postings, TEER 0-1 (management, university) | Sep 2025 | Sep 2025 | 2,932 | 2,488 | -15.2% | none |
-| Direct postings, TEER 0-1 (management, university) | Mar 2026 | Jan 2026 to Jun 2026 | 2,488 | 2,765 | 11.1% | none |
-| Direct postings, TEER 2-3 (college, apprenticeship) | Jan 2024 | May 2023 to Jan 2024 | 14,716 | 16,186 | 10.0% | none |
-| Direct postings, TEER 2-3 (college, apprenticeship) | Nov 2024 | Nov 2024 | 16,186 | 11,898 | -26.5% | 1, 2, 3 |
-| Direct postings, TEER 2-3 (college, apprenticeship) | Mar 2025 | Mar 2025 to May 2025 | 11,898 | 10,326 | -13.2% | 4, 5 |
-| Direct postings, TEER 2-3 (college, apprenticeship) | Sep 2025 | Sep 2025 to Oct 2025 | 10,326 | 8,124 | -21.3% | none |
-| Direct postings, TEER 2-3 (college, apprenticeship) | Mar 2026 | Jan 2026 to Apr 2026 | 8,124 | 9,681 | 19.2% | none |
-| Direct postings, TEER 4-5 (high school, on-the-job training) | Nov 2024 | Nov 2024 | 8,026 | 4,936 | -38.5% | 1, 2, 3 |
-| Direct postings, TEER 4-5 (high school, on-the-job training) | Mar 2026 | Jan 2026 to Mar 2026 | 4,936 | 6,214 | 25.9% | none |
-| Job board tech postings, Canada (for contrast) | Mar 2025 | Mar 2025 | 2,500 | 1,486 | -40.6% | 4, 5 |
-| Job board tech postings, Canada (for contrast) | Jul 2025 | Jul 2025 | 1,486 | 699 | -52.9% | none |
-| Job board tech postings, Canada (for contrast) | Jan 2026 | Nov 2025 to Jan 2026 | 699 | 989 | 41.5% | none |
-| Job board tech postings, Canada (for contrast) | May 2026 | May 2026 to Jun 2026 | 989 | 690 | -30.2% | none |
+| Series | Break month | Likely range | Per month before | Per month after | Change % | Stable | Rule changes |
+| --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| Direct tech postings, Canada | May 2023 | May 2023 | 611 | 765 | 25.3% | no | none |
+| Direct tech postings, Canada | Aug 2024 | Aug 2024 to Sep 2024 | 765 | 647 | -15.4% | no | none |
+| Direct tech postings, Canada | Dec 2024 | Dec 2024 | 647 | 409 | -36.8% | yes | 1, 2, 3, 4 |
+| Direct tech postings, Canada | Apr 2025 | Mar 2025 to Apr 2025 | 409 | 322 | -21.4% | no | 5 |
+| Direct tech postings, Canada | Oct 2025 | Oct 2025 | 322 | 225 | -30.0% | yes | none |
+| Direct tech postings, Toronto Region | Jul 2023 | May 2023 to Jul 2023 | 208 | 289 | 38.5% | yes | none |
+| Direct tech postings, Toronto Region | Sep 2024 | Aug 2024 to Nov 2024 | 289 | 225 | -22.2% | yes | 1, 2 |
+| Direct tech postings, Toronto Region | Feb 2025 | Feb 2025 | 225 | 134 | -40.4% | yes | 3, 4 |
+| Direct tech postings, Toronto Region | Oct 2025 | Oct 2025 | 134 | 84 | -37.3% | yes | none |
+| Direct tech postings, Toronto Region | Jan 2026 | Jan 2026 to Feb 2026 | 84 | 66 | -21.4% | no | none |
+| Direct postings, all other occupations | Nov 2024 | Nov 2024 | 26,739 | 20,330 | -24.0% | yes | 1, 2, 3 |
+| Direct postings, all other occupations | Feb 2025 | Feb 2025 to Mar 2025 | 20,330 | 17,664 | -13.1% | no | 3, 4 |
+| Direct postings, all other occupations | Oct 2025 | Sep 2025 to Oct 2025 | 17,664 | 13,859 | -21.5% | yes | none |
+| Direct postings, all other occupations | Jan 2026 | Jan 2026 to Mar 2026 | 13,859 | 18,073 | 30.4% | no | none |
+| Direct postings, TEER 0-1 (management, university) | Dec 2024 | Nov 2024 to Dec 2024 | 4,026 | 2,932 | -27.2% | yes | 1, 2, 3, 4 |
+| Direct postings, TEER 0-1 (management, university) | Sep 2025 | Sep 2025 | 2,932 | 2,488 | -15.2% | yes | none |
+| Direct postings, TEER 0-1 (management, university) | Mar 2026 | Dec 2025 to Jun 2026 | 2,488 | 2,765 | 11.1% | yes | none |
+| Direct postings, TEER 2-3 (college, apprenticeship) | Jan 2024 | May 2023 to Jan 2024 | 14,716 | 16,186 | 10.0% | no | none |
+| Direct postings, TEER 2-3 (college, apprenticeship) | Nov 2024 | Nov 2024 | 16,186 | 12,366 | -23.6% | yes | 1, 2, 3 |
+| Direct postings, TEER 2-3 (college, apprenticeship) | Feb 2025 | Feb 2025 | 12,366 | 10,173 | -17.7% | no | 3, 4 |
+| Direct postings, TEER 2-3 (college, apprenticeship) | Oct 2025 | Sep 2025 to Oct 2025 | 10,173 | 7,464 | -26.6% | yes | none |
+| Direct postings, TEER 2-3 (college, apprenticeship) | Jan 2026 | Jan 2026 | 7,464 | 9,024 | 20.9% | no | none |
+| Direct postings, TEER 2-3 (college, apprenticeship) | Jun 2026 | Apr 2026 to Jul 2026 | 9,024 | 9,905 | 9.8% | no | none |
+| Direct postings, TEER 4-5 (high school, on-the-job training) | Sep 2024 | Sep 2024 | 8,144 | 6,447 | -20.8% | no | 1, 2 |
+| Direct postings, TEER 4-5 (high school, on-the-job training) | Dec 2024 | Dec 2024 | 6,447 | 4,994 | -22.5% | yes | 1, 2, 3, 4 |
+| Direct postings, TEER 4-5 (high school, on-the-job training) | Oct 2025 | Oct 2025 | 4,994 | 4,213 | -15.6% | no | none |
+| Direct postings, TEER 4-5 (high school, on-the-job training) | Jan 2026 | Jan 2026 | 4,213 | 5,690 | 35.0% | no | none |
+| Direct postings, TEER 4-5 (high school, on-the-job training) | Jun 2026 | Apr 2026 to Aug 2026 | 5,690 | 6,371 | 12.0% | no | none |
+| Job board tech postings, Canada (for contrast) | Apr 2025 | Apr 2025 | 2,491 | 1,229 | -50.6% | yes | 5 |
+| Job board tech postings, Canada (for contrast) | Jul 2025 | Jul 2025 | 1,229 | 595 | -51.6% | no | none |
+| Job board tech postings, Canada (for contrast) | Oct 2025 | Oct 2025 to Jan 2026 | 595 | 910 | 53.0% | no | none |
+| Job board tech postings, Canada (for contrast) | May 2026 | May 2026 to Jun 2026 | 910 | 690 | -24.1% | yes | none |
 
 ## Direct postings per month and their fitted levels
 
@@ -245,31 +250,31 @@ _Distinct direct postings per monthly file, with the flat level of the stretch e
 | 2024-08 | 677 | 647.20 | 265 | 288.80 | 28,283 | 26,738.70 |
 | 2024-09 | 609 | 647.20 | 234 | 224.60 | 25,374 | 26,738.70 |
 | 2024-10 | 677 | 647.20 | 261 | 224.60 | 25,943 | 26,738.70 |
-| 2024-11 | 626 | 647.20 | 254 | 224.60 | 21,690 | 18,620.70 |
-| 2024-12 | 419 | 409.20 | 186 | 224.60 | 18,339 | 18,620.70 |
-| 2025-01 | 454 | 409.20 | 188 | 224.60 | 20,962 | 18,620.70 |
-| 2025-02 | 390 | 409.20 | 134 | 133.90 | 17,664 | 18,620.70 |
-| 2025-03 | 374 | 409.20 | 151 | 133.90 | 18,259 | 18,620.70 |
-| 2025-04 | 319 | 321.70 | 133 | 133.90 | 18,208 | 18,620.70 |
-| 2025-05 | 319 | 321.70 | 133 | 133.90 | 18,064 | 18,620.70 |
-| 2025-06 | 362 | 321.70 | 148 | 133.90 | 17,859 | 18,620.70 |
-| 2025-07 | 337 | 321.70 | 136 | 133.90 | 17,404 | 18,620.70 |
-| 2025-08 | 307 | 321.70 | 119 | 133.90 | 17,758 | 18,620.70 |
-| 2025-09 | 286 | 321.70 | 117 | 133.90 | 16,097 | 14,418.80 |
-| 2025-10 | 206 | 225.10 | 85 | 80.80 | 13,749 | 14,418.80 |
-| 2025-11 | 247 | 225.10 | 84 | 80.80 | 13,854 | 14,418.80 |
-| 2025-12 | 226 | 225.10 | 83 | 80.80 | 13,975 | 14,418.80 |
-| 2026-01 | 216 | 225.10 | 71 | 80.80 | 17,709 | 18,072.50 |
-| 2026-02 | 199 | 225.10 | 56 | 65.50 | 15,212 | 18,072.50 |
-| 2026-03 | 241 | 225.10 | 64 | 65.50 | 17,691 | 18,072.50 |
-| 2026-04 | 216 | 225.10 | 75 | 65.50 | 17,975 | 18,072.50 |
-| 2026-05 | 211 | 225.10 | 63 | 65.50 | 17,249 | 18,072.50 |
-| 2026-06 | 241 | 225.10 | 75 | 65.50 | 18,752 | 18,072.50 |
-| 2026-07 | 219 | 225.10 | 63 | 65.50 | 18,718 | 18,072.50 |
-| 2026-08 | 226 | 225.10 | 56 | 65.50 | 19,512 | 18,072.50 |
-| 2026-09 | 253 | 225.10 | 74 | 65.50 | 19,029 | 18,072.50 |
-| 2026-10 | 232 | 225.10 | 75 | 65.50 | 18,736 | 18,072.50 |
-| 2026-11 | 219 | 225.10 | 54 | 65.50 | 18,215 | 18,072.50 |
+| 2024-11 | 626 | 647.20 | 254 | 224.60 | 21,690 | 20,330.30 |
+| 2024-12 | 419 | 409.20 | 186 | 224.60 | 18,339 | 20,330.30 |
+| 2025-01 | 454 | 409.20 | 188 | 224.60 | 20,962 | 20,330.30 |
+| 2025-02 | 390 | 409.20 | 134 | 133.90 | 17,664 | 17,664.10 |
+| 2025-03 | 374 | 409.20 | 151 | 133.90 | 18,259 | 17,664.10 |
+| 2025-04 | 319 | 321.70 | 133 | 133.90 | 18,208 | 17,664.10 |
+| 2025-05 | 319 | 321.70 | 133 | 133.90 | 18,064 | 17,664.10 |
+| 2025-06 | 362 | 321.70 | 148 | 133.90 | 17,859 | 17,664.10 |
+| 2025-07 | 337 | 321.70 | 136 | 133.90 | 17,404 | 17,664.10 |
+| 2025-08 | 307 | 321.70 | 119 | 133.90 | 17,758 | 17,664.10 |
+| 2025-09 | 286 | 321.70 | 117 | 133.90 | 16,097 | 17,664.10 |
+| 2025-10 | 206 | 225.10 | 85 | 84 | 13,749 | 13,859.30 |
+| 2025-11 | 247 | 225.10 | 84 | 84 | 13,854 | 13,859.30 |
+| 2025-12 | 226 | 225.10 | 83 | 84 | 13,975 | 13,859.30 |
+| 2026-01 | 216 | 225.10 | 71 | 66 | 17,709 | 18,072.50 |
+| 2026-02 | 199 | 225.10 | 56 | 66 | 15,212 | 18,072.50 |
+| 2026-03 | 241 | 225.10 | 64 | 66 | 17,691 | 18,072.50 |
+| 2026-04 | 216 | 225.10 | 75 | 66 | 17,975 | 18,072.50 |
+| 2026-05 | 211 | 225.10 | 63 | 66 | 17,249 | 18,072.50 |
+| 2026-06 | 241 | 225.10 | 75 | 66 | 18,752 | 18,072.50 |
+| 2026-07 | 219 | 225.10 | 63 | 66 | 18,718 | 18,072.50 |
+| 2026-08 | 226 | 225.10 | 56 | 66 | 19,512 | 18,072.50 |
+| 2026-09 | 253 | 225.10 | 74 | 66 | 19,029 | 18,072.50 |
+| 2026-10 | 232 | 225.10 | 75 | 66 | 18,736 | 18,072.50 |
+| 2026-11 | 219 | 225.10 | 54 | 66 | 18,215 | 18,072.50 |
 
 ---
 
