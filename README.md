@@ -54,7 +54,7 @@ postings give $95,000 in Toronto and $90,000 elsewhere in both.
 
 From the 12 monthly files for December 2025 to November 2026 (618,074 rows,
 12,195 distinct tech postings, 5,894 of them in the Toronto Region). The full
-tables are in [`reports/summary.md`](reports/summary.md). Findings 14 to 16
+tables are in [`reports/summary.md`](reports/summary.md). Findings 14 to 17
 compare four years, from January 2023, with the tables in
 [`reports/history.md`](reports/history.md).
 
@@ -217,6 +217,28 @@ compare four years, from January 2023, with the tables in
     tech ads on Job Bank are much scarcer than two years ago.
 
     ![Share of direct postings asking for under 2 years of experience, tech and other occupations, by year](reports/figures/history_experience.png)
+17. **The fall came in two waves, and only the first follows federal rule
+    changes.** Breaks in the monthly counts, found by a segmentation that
+    picks the number of steps itself ([`breaks.py`](src/jobmarket/breaks.py)),
+    show direct tech postings dropping 37% in December 2024 and 30% in October
+    2025; in the Toronto Region, 22% in September 2024, 40% in February 2025
+    and 37% in October 2025. All other occupations, and each training level
+    (TEER) on its own, also stepped down in November or December 2024, and most
+    did again in September or October 2025. The first wave came after the
+    autumn 2024 changes to the Temporary Foreign Worker Program: low-wage
+    LMIAs refused in cities with unemployment of 6% or more from 26 September,
+    and a high-wage threshold 20% above the median wage from 8 November.
+    Employers must advertise on Job Bank before applying for an LMIA, so fewer
+    applications mean fewer direct postings. The second wave matches no rule
+    change on the
+    [list checked](reports/history.md#federal-rule-changes-checked-against-direct-postings),
+    and the end of Express Entry points for job offers on 25 March 2025 brought
+    no stable break in direct tech postings. Matching dates are weak evidence:
+    job board tech postings, which need no LMIA, fell 51% in April 2025, just
+    after that Express Entry change, because Job Bank's sources changed. The
+    data cannot tell which ads were placed for an LMIA.
+
+    ![Direct postings per month with their fitted levels and the dates of federal rule changes](reports/figures/direct_levels.png)
 
 These figures describe Job Bank, not the whole market (see
 [Limitations](#limitations)). Salary ranges for some occupations are narrow,
@@ -243,6 +265,12 @@ applying to hire through federal programs.
   excludes zero. Postings are treated as independent. The data has no employer
   name, so several ads from one employer cannot be grouped, and the real
   uncertainty is somewhat larger.
+- **Steps in monthly counts.** [`breaks.py`](src/jobmarket/breaks.py) fits
+  each monthly series as flat stretches of at least three months, on a log
+  scale so a halving counts the same at any size. The best split is found
+  exactly for each number of breaks, and the Bayesian information criterion
+  picks how many to keep. A break is called stable when a break within a month
+  of it is still found with stretches of at least four, five or six months.
 - **Part-time postings.** Most give an hourly rate without weekly hours, so
   their pay is annualized at 40 hours, a full-time equivalent. Leaving every
   part-time posting out changes no Toronto family median by more than $1,500;
@@ -401,6 +429,10 @@ Real government data is messy. The pipeline deals with:
   of distinct postings are barely affected, but each such ad counts once in
   every region it lists, and row counts are not comparable across months. The
   report tracks these ads in its own table.
+- **Breaks are dates, not causes.** The step months come from a model of flat
+  stretches that ignores slow trends and seasons, and the federal rule
+  changes were checked only against their dates. Other rule changes, Job Bank
+  site changes or the economy could explain the same steps.
 - **Salary outliers exist** (for example, hourly rates entered as yearly). They
   are flagged with a documented rule and excluded from salary statistics, but a
   wrong salary inside the $12 to $250 hourly range cannot be detected.
@@ -424,6 +456,7 @@ Real government data is messy. The pipeline deals with:
 - [x] Specialty named in employer titles (AI, data, cloud...), checked against the audit
 - [x] Bootstrap intervals for salary gaps between Toronto and other places
 - [x] Four years of postings: trends in direct postings, source changes, experience asked for
+- [x] Breaks in direct postings, dated against federal rule changes
 
 ## Development
 
