@@ -52,6 +52,25 @@ def test_events_are_numbered_in_date_order_with_official_sources():
         for e in events
     )
     assert {e.program for e in events} == {"Temporary Foreign Worker Program", "Express Entry"}
+    # A comma inside an unquoted URL would cut it short.
+    assert "https://search.open.canada.ca/qpnotes/record/cic,IRCC-2025-QP-00004" in {
+        e.source for e in events
+    }
+
+
+def test_an_unquoted_comma_is_an_error(monkeypatch):
+    from jobmarket import timeline
+
+    class Files:
+        def joinpath(self, _):
+            return self
+
+        def read_text(self, _):
+            return "date,program,change,source\n2025-01-01,X,a change,https://a.ca/x,y\n"
+
+    monkeypatch.setattr(timeline.resources, "files", lambda _: Files())
+    with pytest.raises(ValueError, match="quote commas"):
+        load_events()
 
 
 def test_rule_changes_count_from_the_lookback_window_up_to_the_break_month():

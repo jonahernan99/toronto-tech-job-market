@@ -44,6 +44,9 @@ def load_events() -> list[Event]:
     """The bundled rule changes, numbered in date order from 1."""
     text = resources.files("jobmarket").joinpath("data/policy_events.csv").read_text("utf-8")
     rows = sorted(csv.DictReader(io.StringIO(text)), key=lambda r: r["date"])
+    for r in rows:
+        if None in r:  # DictReader puts the fields after the last header here.
+            raise ValueError(f"policy_events.csv: extra fields on {r['date']}; quote commas")
     return [
         Event(
             number=i,
