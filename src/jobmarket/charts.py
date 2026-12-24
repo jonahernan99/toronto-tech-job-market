@@ -504,6 +504,79 @@ def history_experience(table: Table, path: Path) -> Path:
     )
 
 
+def _event_position(day, months: list[str]) -> float | None:
+    """Where a date falls on an axis of monthly points, between the months it lies in."""
+    import calendar
+
+    key = day.strftime("%Y-%m")
+    if key not in months:
+        return None
+    length = calendar.monthrange(day.year, day.month)[1]
+    return months.index(key) + (day.day - 1) / length
+
+
+def direct_levels(table: Table, path: Path) -> Path:
+    """Small multiples: each series with its fitted level, and the rule changes as lines."""
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import StrMethodFormatter
+
+    from jobmarket.timeline import load_events
+
+    rows = _rows(table)
+    months = [r["month"] for r in rows]
+    panels = (
+        ("tech", "Tech occupations, Canada"),
+        ("toronto_tech", "Tech occupations, Toronto Region"),
+        ("other", "All other occupations, Canada"),
+    )
+    fig, axes = plt.subplots(3, 1, figsize=(9, 8), sharex=True, facecolor=SURFACE)
+    events = [(e.number, _event_position(e.day, months)) for e in load_events()]
+    events = [(number, x) for number, x in events if x is not None]
+    for ax, (column, name) in zip(axes, panels, strict=True):
+        _style(ax, value_axis="y")
+        for _, x in events:
+            ax.axvline(x, color=AXIS, linewidth=1, linestyle=(0, (3, 3)), zorder=0)
+        counts = [r[column] for r in rows]
+        levels = [r[f"{column}_level"] for r in rows]
+        ax.plot(range(len(rows)), counts, color=TORONTO, linewidth=2, label="Postings per month")
+        ax.step(
+            range(len(rows)),
+            levels,
+            where="mid",
+            color=COMPARISON,
+            linewidth=2,
+            label="Fitted level",
+        )
+        ax.set_ylim(0, max(counts) * 1.25)
+        ax.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
+        ax.text(0.01, 0.95, name, transform=ax.transAxes, color=INK, fontsize=10, va="top")
+        ax.set_ylabel("Direct postings", color=MUTED, fontsize=9)
+    for number, x in events:
+        axes[0].text(
+            x,
+            0.95,
+            str(number),
+            transform=axes[0].get_xaxis_transform(),
+            ha="center",
+            va="top",
+            color=INK_SECONDARY,
+            fontsize=8,
+            bbox={"facecolor": SURFACE, "edgecolor": "none", "pad": 1},
+        )
+    ticks = [i for i, month in enumerate(months) if month.endswith(("-01", "-07"))]
+    axes[-1].set_xticks(ticks, [months[i] for i in ticks])
+    axes[-1].set_xlim(-0.5, len(rows) - 0.5)
+    axes[-1].legend(loc="lower left", frameon=False, fontsize=9, labelcolor=INK_SECONDARY)
+    return _finish(
+        fig,
+        axes[0],
+        "Direct postings moved down in steps",
+        "Distinct postings per month; dashed lines: federal rule changes, numbered as in the "
+        "rule-change table",
+        path,
+    )
+
+
 #: Analysis table name -> (chart function, file name)
 CHARTS = {
     "03_salary_by_family": (salary_by_family, "salary_by_family.png"),
@@ -517,6 +590,7 @@ CHARTS = {
     "21_direct_family_gaps": (direct_family_gaps, "direct_family_gaps.png"),
     "05_direct_experience": (history_experience, "history_experience.png"),
     "09_monthly": (history_monthly, "history_monthly.png"),
+    "12_direct_levels": (direct_levels, "direct_levels.png"),
 }
 
 

@@ -151,6 +151,24 @@ TABLES = [
         ("month", "direct_canada", "direct_toronto", "job_board_canada", "job_board_toronto"),
         [("2025-12", 226, 83, 709, 465), ("2026-01", 216, 71, 955, 517)],
     ),
+    Table(
+        "12_direct_levels",
+        "Levels",
+        "",
+        (
+            "month",
+            "tech",
+            "tech_level",
+            "toronto_tech",
+            "toronto_tech_level",
+            "other",
+            "other_level",
+        ),
+        [
+            ("2024-11", 626, 640.0, 254, 260.0, 21690, 26000.0),
+            ("2024-12", 419, 409.0, 186, 180.0, 18339, 18600.0),
+        ],
+    ),
     Table("01_overview", "Overview", "", ("rows",), [(1,)]),  # no chart for this table
 ]
 
@@ -160,6 +178,17 @@ def test_every_charted_table_produces_a_png(tmp_path):
     assert set(written) == set(CHARTS)
     for path in written.values():
         assert path.read_bytes()[:8] == PNG_SIGNATURE
+
+
+def test_rule_change_dates_fall_between_their_months():
+    from datetime import date
+
+    from jobmarket.charts import _event_position
+
+    months = ["2024-11", "2024-12"]
+    assert _event_position(date(2024, 12, 1), months) == 1.0
+    assert _event_position(date(2024, 11, 16), months) == pytest.approx(0.5)
+    assert _event_position(date(2025, 3, 25), months) is None
 
 
 def test_region_labels_name_the_city():
