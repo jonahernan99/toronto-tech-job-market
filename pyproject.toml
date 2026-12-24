@@ -26,7 +26,7 @@ jobmarket = "jobmarket.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-jobmarket = ["sql/**/*.sql"]
+jobmarket = ["sql/**/*.sql", "data/*.csv"]
 
 [tool.ruff]
 line-length = 100
