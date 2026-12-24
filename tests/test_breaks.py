@@ -5,7 +5,7 @@ import random
 
 import pytest
 
-from jobmarket.breaks import _error, bic, find_breaks, optimal_breaks
+from jobmarket.breaks import _error, bic, find_breaks, is_stable, optimal_breaks
 
 # A little month-to-month noise, the same every run.
 WOBBLE = [1.00, 1.03, 0.97, 1.02, 0.98, 1.01, 0.99, 1.04, 0.96, 1.00, 1.02, 0.98]
@@ -42,9 +42,23 @@ def test_steps_are_judged_in_proportion_so_small_series_count_too():
 
 
 def test_a_single_odd_month_is_not_a_level():
+    # A 30% dip in one month, as direct TEER 0 postings had in June 2024.
     values = series((700, 36))
-    values[17] = 300
+    values[17] = 490
     assert find_breaks(values) == []
+
+
+def test_a_clear_step_is_stable_whatever_the_shortest_stretch():
+    values = series((700, 20), (420, 16))
+    (found,) = find_breaks(values)
+    assert is_stable(values, found)
+
+
+def test_a_short_blip_is_a_break_only_when_short_stretches_are_allowed():
+    values = series((700, 16), (450, 3), (700, 17))
+    found = find_breaks(values)
+    assert [b.index for b in found] == [16, 19]
+    assert not any(is_stable(values, b) for b in found)
 
 
 def test_a_gradual_slide_gets_a_wide_likely_range():
@@ -62,8 +76,8 @@ def test_optimal_breaks_match_a_search_over_every_split():
         best = min(
             (
                 list(split)
-                for split in itertools.combinations(range(4, 13), breaks)
-                if all(b - a >= 4 for a, b in zip((0, *split), (*split, 16), strict=True))
+                for split in itertools.combinations(range(3, 14), breaks)
+                if all(b - a >= 3 for a, b in zip((0, *split), (*split, 16), strict=True))
             ),
             key=lambda split: _error(values, split),
         )
@@ -84,4 +98,4 @@ def test_counts_must_be_positive():
 
 def test_too_short_for_the_breaks_asked():
     with pytest.raises(ValueError, match="cannot hold"):
-        optimal_breaks([1.0] * 7, 1)
+        optimal_breaks([1.0] * 5, 1)

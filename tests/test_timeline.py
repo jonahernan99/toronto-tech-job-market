@@ -109,6 +109,7 @@ def test_only_the_series_that_stepped_has_a_break(tables):
     assert tech["break_month"] == tech["likely_range"] == "Sep 2024"
     assert (tech["per_month_before"], tech["per_month_after"]) == (6, 3)
     assert tech["change_pct"] == -50.0
+    assert tech["stable"] == "yes"
     # Both September 2024 changes fall inside the window.
     assert tech["rule_changes"] == "1, 2"
 

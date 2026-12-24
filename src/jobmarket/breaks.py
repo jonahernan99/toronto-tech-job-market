@@ -16,6 +16,10 @@ Each break also gets a likely range: the months where the same break, with the
 others held in place, fits almost as well (log-likelihood within
 ``RANGE_LOGLIK`` of the best). It is a rough guide, not a confidence interval.
 
+The shortest stretch allowed changes the answer when steps come close
+together, so a break is called stable when the search finds a break within a
+month of it for every shortest stretch in ``STABILITY_SIZES``.
+
 Months are counted as flat stretches; slow trends inside a stretch, seasonal
 patterns and changes in how Job Bank collects postings are not modelled. A
 break says when a series changed level, not why.
@@ -29,8 +33,10 @@ from dataclasses import dataclass
 
 #: A ceiling high enough that, on four years of months, BIC and not the ceiling decides.
 MAX_BREAKS = 6
-#: Shortest flat stretch, in months, so one or two odd months cannot form their own level.
-MIN_SIZE = 4
+#: Shortest flat stretch, in months, so one odd month cannot form its own level.
+MIN_SIZE = 3
+#: Shortest stretches tried when checking that a break does not depend on ``MIN_SIZE``.
+STABILITY_SIZES = (3, 4, 5, 6)
 #: Width of the likely range, in log-likelihood units.
 RANGE_LOGLIK = 2.0
 
@@ -156,3 +162,14 @@ def _likely_range(
         <= RANGE_LOGLIK
     ]
     return min(close), max(close)
+
+
+def is_stable(
+    counts: Sequence[float], found: Break, sizes: Sequence[int] = STABILITY_SIZES
+) -> bool:
+    """Whether every shortest stretch in ``sizes`` finds a break within a month of ``found``."""
+    return all(
+        any(abs(other.index - found.index) <= 1 for other in find_breaks(counts, min_size=size))
+        for size in sizes
+        if size * 2 <= len(counts)
+    )

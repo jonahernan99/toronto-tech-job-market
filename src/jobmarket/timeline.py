@@ -25,7 +25,7 @@ from importlib import resources
 import duckdb
 
 from jobmarket.analysis import Table
-from jobmarket.breaks import Break, find_breaks
+from jobmarket.breaks import STABILITY_SIZES, Break, find_breaks, is_stable
 
 #: Rule changes this many months before a break month, or in it, are listed beside it.
 LOOKBACK_MONTHS = 3
@@ -154,6 +154,7 @@ def timeline_tables(con: duckdb.DuckDBPyConnection) -> list[Table]:
                     round(b.before),
                     round(b.after),
                     round(b.change_pct, 1),
+                    "yes" if is_stable(series[name], b) else "no",
                     ", ".join(str(e.number) for e in nearby) or "none",
                 )
             )
@@ -183,10 +184,12 @@ def timeline_tables(con: duckdb.DuckDBPyConnection) -> list[Table]:
             title="When direct postings moved to a new level",
             notes=(
                 "Breaks found by optimal segmentation of log monthly counts, with the number of "
-                "breaks chosen by BIC and stretches of at least four months "
+                "breaks chosen by BIC and stretches of at least three months "
                 "(src/jobmarket/breaks.py). Levels are average postings per month before and "
                 "after. The likely range is a rough guide: months where the break fits nearly "
-                f"as well. Rule changes lists the numbers of the table above dated in the break "
+                "as well. Stable: a break within a month of it is found whatever the shortest "
+                f"stretch allowed, from {STABILITY_SIZES[0]} to {STABILITY_SIZES[-1]} months. "
+                f"Rule changes lists the numbers of the table above dated in the break "
                 f"month or the {LOOKBACK_MONTHS} months before it. Lining up in time does not "
                 "show cause: the data cannot tell which ads were placed for an LMIA."
             ),
@@ -197,6 +200,7 @@ def timeline_tables(con: duckdb.DuckDBPyConnection) -> list[Table]:
                 "per_month_before",
                 "per_month_after",
                 "change_pct",
+                "stable",
                 "rule_changes",
             ),
             rows=break_rows,
