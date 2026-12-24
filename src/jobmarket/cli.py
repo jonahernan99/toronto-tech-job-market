@@ -16,6 +16,7 @@ from jobmarket.charts import render_charts
 from jobmarket.database import apply_staging, build_database
 from jobmarket.export import export_postings
 from jobmarket.report import HISTORY_TITLE, render_report
+from jobmarket.timeline import timeline_tables
 from jobmarket.uncertainty import gap_tables
 
 EXIT_OK = 0
@@ -180,7 +181,7 @@ def _run_history(args: argparse.Namespace) -> int:
                 file=sys.stderr,
             )
             return EXIT_ERROR
-        tables = run_history(con)
+        tables = run_history(con) + timeline_tables(con)
     finally:
         con.close()
     _write_report(

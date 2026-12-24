@@ -142,6 +142,8 @@ def test_history_command_writes_its_own_report(raw, tmp_path, capsys):
     text = out.read_text(encoding="utf-8")
     assert text.startswith("# Toronto Tech Job Market: Four Years of Postings")
     assert "`jobmarket history`" in text and "sql/history" in text
+    assert "## Federal rule changes checked against direct postings" in text
+    assert "## When direct postings moved to a new level" in text
     assert "Open Government Licence" in text
 
 
